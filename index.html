@@ -3,15 +3,123 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Football statistics and odds dashboard demo." />
-    <title>Football Stats Dashboard</title>
+    <meta name="description" content="A football statistics and sample odds dashboard demo." />
+    <title>Matchday — Football Stats &amp; Odds</title>
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
-    <main>
-      <h1>Football Stats Dashboard</h1>
-      <p>Demo website with sample football data.</p>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand" href="#top" aria-label="Matchday home">
+          <span class="brand-mark">M</span>
+          <span>Matchday</span>
+        </a>
+        <nav aria-label="Main navigation">
+          <a href="#fixtures">Fixtures</a>
+          <a href="#teams">Team stats</a>
+          <a href="#game-stats">Ekstraklasa</a>
+          <a href="#odds">Odds</a>
+          <a href="#comparison">Compare</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="top">
+      <section class="hero container">
+        <p class="eyebrow">Demo dashboard · Sample data</p>
+        <h1>Football stats and odds, in one matchday view.</h1>
+        <p class="hero-copy">Explore sample fixtures, team form and decimal odds. This dashboard does not use live data and does not provide betting advice.</p>
+        <div class="hero-actions">
+          <a class="button" href="#fixtures">Browse fixtures</a>
+          <a class="button secondary" href="#comparison">Compare sample odds</a>
+        </div>
+      </section>
+
+      <section class="container summary" id="summary" aria-label="Dashboard summary"></section>
+
+      <section class="container section" id="fixtures">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Fixtures</p>
+            <h2>Upcoming sample matches</h2>
+          </div>
+          <p>Filter by league, team or venue.</p>
+        </div>
+        <div class="filters">
+          <label>
+            <span>League</span>
+            <select id="league-filter"></select>
+          </label>
+          <label>
+            <span>Search</span>
+            <input id="team-search" type="search" placeholder="Team or venue" />
+          </label>
+        </div>
+        <div id="fixture-list" class="fixture-grid"></div>
+      </section>
+
+      <section class="container section" id="teams">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Team stats</p>
+            <h2>Form and goal record</h2>
+          </div>
+          <p>P played · W wins · D draws · L losses · GF goals for · GA goals against · GD goal difference · CS clean sheets</p>
+        </div>
+        <div id="team-table" class="table-wrapper"></div>
+      </section>
+
+      <section class="container section" id="game-stats">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Ekstraklasa</p>
+            <h2>Game by game</h2>
+          </div>
+          <p>Recent sample matches. Stat values are shown home / away.</p>
+        </div>
+        <div id="game-stats-table" class="table-wrapper"></div>
+      </section>
+
+      <section class="container section" id="odds">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Odds board</p>
+            <h2>Best sample decimal odds</h2>
+          </div>
+          <p>BTTS means both teams to score. Implied probability is shown for match result prices.</p>
+        </div>
+        <div id="odds-table" class="table-wrapper"></div>
+      </section>
+
+      <section class="container section" id="comparison">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Bookmaker comparison</p>
+            <h2>Match result prices</h2>
+          </div>
+          <p>Best available sample price is highlighted.</p>
+        </div>
+        <label class="comparison-select">
+          <span>Fixture</span>
+          <select id="comparison-fixture"></select>
+        </label>
+        <div id="comparison-content"></div>
+      </section>
+
+      <aside class="container notice">
+        <strong>Demo only.</strong>
+        <p>All teams, fixtures, statistics and odds on this site are sample data for demonstration. They are not live, verified or current. Nothing here is betting advice or a prediction. If you choose to gamble, do so responsibly and only where legal.</p>
+      </aside>
     </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <span>Matchday demo · Data snapshot <span id="data-snapshot"></span></span>
+        <span>18+ · Play responsibly</span>
+      </div>
+    </footer>
+
+    <script src="data.js"></script>
     <script src="app.js"></script>
   </body>
 </html>

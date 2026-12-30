@@ -1,0 +1,9 @@
+{
+  "name": "football-stats-dashboard",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Static football statistics and sample odds dashboard demo.",
+  "scripts": {
+    "test": "node --test tests/*.test.js"
+  }
+}
