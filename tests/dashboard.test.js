@@ -10,7 +10,8 @@ const {
   getPoints,
   formatKickoff,
   getBestPrice,
-  impliedProbability
+  impliedProbability,
+  advanceLiveMatch
 } = require("../app.js");
 
 test("sample data contains valid teams and fixtures", () => {
@@ -97,4 +98,50 @@ test("filterGameStats filters by league and team", () => {
   assert.equal(filterGameStats(data.gameStats, "Ekstraklasa").length, 6);
   assert.equal(filterGameStats(data.gameStats, "All", "legia").length, 2);
   assert.equal(filterGameStats(data.gameStats, "All", "krompol").length, 1);
+});
+
+test("live match includes player and team performance metrics", () => {
+  const match = data.liveMatch;
+  const teamKeys = ["possession", "shots", "shotsOnTarget", "fouls", "offsides", "yellowCards", "redCards", "gkSaves"];
+  const playerKeys = ["goals", "assists", "shots", "shotsOnTarget", "fouls", "offsides", "yellowCards", "redCards", "gkSaves"];
+  assert.equal(match.league, "Ekstraklasa");
+  assert.ok(match.players.length >= 6);
+
+  for (const key of teamKeys) {
+    assert.ok(Number.isFinite(match.homeTeamStats[key]));
+    assert.ok(Number.isFinite(match.awayTeamStats[key]));
+  }
+  for (const player of match.players) {
+    for (const key of playerKeys) {
+      assert.ok(Number.isFinite(player[key]));
+    }
+  }
+});
+
+test("advanceLiveMatch updates shots without mutating the original", () => {
+  const original = data.liveMatch;
+  const first = advanceLiveMatch(original);
+  const second = advanceLiveMatch(first);
+  const originalForward = original.players.find((player) => player.team === original.homeTeam && player.position === "FW");
+  const updatedForward = second.players.find((player) => player.team === second.homeTeam && player.position === "FW");
+
+  assert.equal(original.tick, 0);
+  assert.equal(original.minute, 67);
+  assert.equal(second.tick, 2);
+  assert.equal(second.minute, 69);
+  assert.equal(second.homeTeamStats.shots, original.homeTeamStats.shots + 1);
+  assert.equal(updatedForward.shots, originalForward.shots + 1);
+  assert.ok(second.homeTeamStats.shotsOnTarget <= second.homeTeamStats.shots);
+});
+
+test("simulation updates results, cards and GK saves", () => {
+  const goal = advanceLiveMatch({ ...data.liveMatch, tick: 18, minute: 80 });
+  const yellow = advanceLiveMatch({ ...data.liveMatch, tick: 10, minute: 70 });
+  const red = advanceLiveMatch({ ...data.liveMatch, tick: 22, minute: 80 });
+  const saves = advanceLiveMatch({ ...data.liveMatch, tick: 16, minute: 80 });
+
+  assert.equal(goal.homeScore, data.liveMatch.homeScore + 1);
+  assert.equal(yellow.awayTeamStats.yellowCards, data.liveMatch.awayTeamStats.yellowCards + 1);
+  assert.equal(red.homeTeamStats.redCards, data.liveMatch.homeTeamStats.redCards + 1);
+  assert.equal(saves.awayTeamStats.gkSaves, data.liveMatch.awayTeamStats.gkSaves + 1);
 });
