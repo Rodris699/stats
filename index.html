@@ -3,39 +3,65 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="A football statistics and sample odds dashboard demo." />
-    <title>Matchday — Football Stats &amp; Odds</title>
+    <meta name="theme-color" content="#05070d" />
+    <meta name="description" content="A futuristic football dashboard with simulated live player and team statistics." />
+    <title>Nexus — Live Football Dashboard</title>
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
     <header class="site-header">
       <div class="container header-inner">
-        <a class="brand" href="#top" aria-label="Matchday home">
-          <span class="brand-mark">M</span>
-          <span>Matchday</span>
+        <a class="brand" href="#top" aria-label="Nexus home">
+          <span class="brand-mark">N</span>
+          <span>Nexus<span class="brand-accent">FC</span></span>
         </a>
         <nav aria-label="Main navigation">
+          <a href="#live">Live</a>
           <a href="#fixtures">Fixtures</a>
-          <a href="#teams">Team stats</a>
+          <a href="#players">Players</a>
+          <a href="#teams">Teams</a>
           <a href="#game-stats">Ekstraklasa</a>
           <a href="#odds">Odds</a>
-          <a href="#comparison">Compare</a>
         </nav>
       </div>
     </header>
 
     <main id="top">
       <section class="hero container">
-        <p class="eyebrow">Demo dashboard · Sample data</p>
-        <h1>Football stats and odds, in one matchday view.</h1>
-        <p class="hero-copy">Explore sample fixtures, team form and decimal odds. This dashboard does not use live data and does not provide betting advice.</p>
+        <p class="eyebrow">Simulated live · High-performance analytics</p>
+        <h1>Football intelligence at match speed.</h1>
+        <p class="hero-copy">A futuristic dashboard for player and team performance metrics. Live updates are simulated locally — no real-time feed and no betting advice.</p>
         <div class="hero-actions">
-          <a class="button" href="#fixtures">Browse fixtures</a>
-          <a class="button secondary" href="#comparison">Compare sample odds</a>
+          <a class="button" href="#live">Open live center</a>
+          <a class="button secondary" href="#players">Player metrics</a>
         </div>
       </section>
 
       <section class="container summary" id="summary" aria-label="Dashboard summary"></section>
+
+      <section class="container section live-section" id="live">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Live match center</p>
+            <h2>Ekstraklasa · Simulated live</h2>
+          </div>
+          <span class="live-badge"><span class="pulse-dot"></span> Simulated live</span>
+        </div>
+        <div id="live-scoreboard" class="scoreboard"></div>
+        <div id="team-metrics" class="team-metrics"></div>
+        <p id="live-updated" class="live-updated"></p>
+      </section>
+
+      <section class="container section" id="players">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Player metrics</p>
+            <h2>On-pitch performance</h2>
+          </div>
+          <p>Shots, shots on target, fouls, offsides, cards and GK saves update with the simulated match.</p>
+        </div>
+        <div id="player-stats" class="table-wrapper"></div>
+      </section>
 
       <section class="container section" id="fixtures">
         <div class="section-heading">
@@ -107,15 +133,15 @@
       </section>
 
       <aside class="container notice">
-        <strong>Demo only.</strong>
-        <p>All teams, fixtures, statistics and odds on this site are sample data for demonstration. They are not live, verified or current. Nothing here is betting advice or a prediction. If you choose to gamble, do so responsibly and only where legal.</p>
+        <strong>Simulation notice.</strong>
+        <p>All teams, players, fixtures, statistics and odds are synthetic sample data. Live updates are generated locally for demonstration and are not real-time. Nothing here is betting advice or a prediction. If you choose to gamble, do so responsibly and only where legal.</p>
       </aside>
     </main>
 
     <footer class="site-footer">
       <div class="container footer-inner">
-        <span>Matchday demo · Data snapshot <span id="data-snapshot"></span></span>
-        <span>18+ · Play responsibly</span>
+        <span>Nexus FC · Data snapshot <span id="data-snapshot"></span></span>
+        <span>Simulated live demo · 18+ · Play responsibly</span>
       </div>
     </footer>
 

@@ -63,6 +63,99 @@ const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (character) => (
   "'": "&#39;"
 }[character]));
 
+const cloneLiveMatch = (match) => ({
+  ...match,
+  homeTeamStats: { ...match.homeTeamStats },
+  awayTeamStats: { ...match.awayTeamStats },
+  players: match.players.map((player) => ({ ...player }))
+});
+
+const advanceLiveMatch = (match) => {
+  const next = cloneLiveMatch(match);
+  if (next.minute >= 90) {
+    return next;
+  }
+  const tick = next.tick + 1;
+  next.tick = tick;
+  next.minute = Math.min(90, next.minute + 1);
+  const homeFW = next.players.find((player) => player.team === match.homeTeam && player.position === "FW");
+  const homeMF = next.players.find((player) => player.team === match.homeTeam && player.position === "MF");
+  const homeGK = next.players.find((player) => player.team === match.homeTeam && player.position === "GK");
+  const awayFW = next.players.find((player) => player.team === match.awayTeam && player.position === "FW");
+  const awayMF = next.players.find((player) => player.team === match.awayTeam && player.position === "MF");
+  const awayGK = next.players.find((player) => player.team === match.awayTeam && player.position === "GK");
+  const bumpPlayer = (player, key, amount = 1) => {
+    if (player) {
+      player[key] += amount;
+    }
+  };
+  const bumpTeam = (side, key, amount = 1) => {
+    next[`${side}TeamStats`][key] += amount;
+  };
+
+  if (tick % 2 === 0) {
+    bumpPlayer(homeFW, "shots");
+    bumpTeam("home", "shots");
+  }
+  if (tick % 4 === 0) {
+    bumpPlayer(homeFW, "shotsOnTarget");
+    bumpTeam("home", "shotsOnTarget");
+  }
+  if (tick % 3 === 0) {
+    bumpPlayer(awayFW, "shots");
+    bumpTeam("away", "shots");
+  }
+  if (tick % 6 === 0) {
+    bumpPlayer(awayFW, "shotsOnTarget");
+    bumpTeam("away", "shotsOnTarget");
+  }
+  if (tick % 3 === 0) {
+    bumpPlayer(homeMF, "fouls");
+    bumpTeam("home", "fouls");
+  }
+  if (tick % 5 === 0) {
+    bumpPlayer(awayMF, "fouls");
+    bumpTeam("away", "fouls");
+  }
+  if (tick % 7 === 0) {
+    bumpPlayer(homeFW, "offsides");
+    bumpTeam("home", "offsides");
+  }
+  if (tick % 11 === 0) {
+    bumpPlayer(awayMF, "yellowCards");
+    bumpTeam("away", "yellowCards");
+  }
+  if (tick % 23 === 0) {
+    bumpPlayer(homeMF, "redCards");
+    bumpTeam("home", "redCards");
+  }
+  if (tick % 17 === 0) {
+    bumpPlayer(awayGK, "gkSaves");
+    bumpTeam("away", "gkSaves");
+  }
+  if (tick % 29 === 0) {
+    bumpPlayer(homeGK, "gkSaves");
+    bumpTeam("home", "gkSaves");
+  }
+  if (tick % 19 === 0) {
+    next.homeScore += 1;
+    bumpPlayer(homeFW, "goals");
+    bumpPlayer(homeFW, "shots");
+    bumpPlayer(homeFW, "shotsOnTarget");
+    bumpTeam("home", "shots");
+    bumpTeam("home", "shotsOnTarget");
+  }
+  if (tick % 31 === 0) {
+    next.awayScore += 1;
+    bumpPlayer(awayFW, "goals");
+    bumpPlayer(awayFW, "shots");
+    bumpPlayer(awayFW, "shotsOnTarget");
+    bumpTeam("away", "shots");
+    bumpTeam("away", "shotsOnTarget");
+  }
+  return next;
+};
+
 const renderSummary = (container, fixtures) => {
   const summary = getSummary(fixtures);
   const cards = [
@@ -77,6 +170,105 @@ const renderSummary = (container, fixtures) => {
       <strong>${card.value}</strong>
     </article>
   `).join("");
+};
+
+const renderScoreboard = (container, match) => {
+  container.innerHTML = `
+    <div class="scoreboard-top">
+      <span class="tag">${escapeHtml(match.league)}</span>
+      <span class="match-minute">${match.minute}'</span>
+    </div>
+    <div class="scoreboard-main">
+      <div class="score-team">
+        <span class="team-code">${escapeHtml(match.homeTeam.slice(0, 3).toUpperCase())}</span>
+        <strong>${escapeHtml(match.homeTeam)}</strong>
+      </div>
+      <div class="score-result">
+        <div><span>${match.homeScore}</span><span class="score-divider">:</span><span>${match.awayScore}</span></div>
+        <small>Current result · ${escapeHtml(match.status)}</small>
+      </div>
+      <div class="score-team away">
+        <span class="team-code">${escapeHtml(match.awayTeam.slice(0, 3).toUpperCase())}</span>
+        <strong>${escapeHtml(match.awayTeam)}</strong>
+      </div>
+    </div>
+    <p class="scoreboard-venue">${escapeHtml(match.venue)}</p>
+  `;
+};
+
+const renderMetric = (label, value) => `
+  <div class="metric">
+    <span>${label}</span>
+    <strong>${value}</strong>
+  </div>
+`;
+
+const renderTeamMetricCard = (teamName, stats) => `
+  <article class="team-metric-card">
+    <div class="team-metric-header">
+      <span class="team-code">${escapeHtml(teamName.slice(0, 3).toUpperCase())}</span>
+      <h3>${escapeHtml(teamName)}</h3>
+    </div>
+    <div class="metric-grid">
+      ${renderMetric("Possession", `${stats.possession}%`)}
+      ${renderMetric("Shots", stats.shots)}
+      ${renderMetric("Shots on target", stats.shotsOnTarget)}
+      ${renderMetric("Fouls", stats.fouls)}
+      ${renderMetric("Offsides", stats.offsides)}
+      ${renderMetric("Yellow cards", stats.yellowCards)}
+      ${renderMetric("Red cards", stats.redCards)}
+      ${renderMetric("GK saves", stats.gkSaves)}
+    </div>
+  </article>
+`;
+
+const renderTeamMetrics = (container, match) => {
+  container.innerHTML = renderTeamMetricCard(match.homeTeam, match.homeTeamStats) + renderTeamMetricCard(match.awayTeam, match.awayTeamStats);
+};
+
+const renderPlayerStats = (container, players) => {
+  if (players.length === 0) {
+    container.innerHTML = '<p class="empty-state">No player stats available.</p>';
+    return;
+  }
+  container.innerHTML = `
+    <table>
+      <thead>
+        <tr>
+          <th>Player</th>
+          <th>Team</th>
+          <th>Pos</th>
+          <th>Rating</th>
+          <th>Goals</th>
+          <th>Assists</th>
+          <th>Shots</th>
+          <th>On target</th>
+          <th>Fouls</th>
+          <th>Offsides</th>
+          <th>Cards</th>
+          <th>GK saves</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${players.map((player) => `
+          <tr>
+            <td><strong>${escapeHtml(player.name)}</strong></td>
+            <td>${escapeHtml(player.team)}</td>
+            <td><span class="position-badge">${escapeHtml(player.position)}</span></td>
+            <td><span class="rating">${player.rating.toFixed(1)}</span></td>
+            <td>${player.goals}</td>
+            <td>${player.assists}</td>
+            <td><span class="price">${player.shots}</span></td>
+            <td><span class="price">${player.shotsOnTarget}</span></td>
+            <td>${player.fouls}</td>
+            <td>${player.offsides}</td>
+            <td><div class="card-counts"><span class="card-yellow">Y ${player.yellowCards}</span><span class="card-red">R ${player.redCards}</span></div></td>
+            <td><span class="price">${player.gkSaves}</span></td>
+          </tr>
+        `).join("")}
+      </tbody>
+    </table>
+  `;
 };
 
 const renderFixtures = (container, fixtures) => {
@@ -276,6 +468,10 @@ const init = () => {
     leagueFilter: document.getElementById("league-filter"),
     teamSearch: document.getElementById("team-search"),
     summary: document.getElementById("summary"),
+    liveScoreboard: document.getElementById("live-scoreboard"),
+    teamMetrics: document.getElementById("team-metrics"),
+    playerStats: document.getElementById("player-stats"),
+    liveUpdated: document.getElementById("live-updated"),
     fixtureList: document.getElementById("fixture-list"),
     teamTable: document.getElementById("team-table"),
     gameStatsTable: document.getElementById("game-stats-table"),
@@ -287,7 +483,18 @@ const init = () => {
   const state = {
     league: "All",
     query: "",
-    comparisonId: data.fixtures[0] ? data.fixtures[0].id : null
+    comparisonId: data.fixtures[0] ? data.fixtures[0].id : null,
+    liveMatch: data.liveMatch || null
+  };
+
+  const renderLiveCenter = () => {
+    if (!state.liveMatch) {
+      return;
+    }
+    renderScoreboard(elements.liveScoreboard, state.liveMatch);
+    renderTeamMetrics(elements.teamMetrics, state.liveMatch);
+    renderPlayerStats(elements.playerStats, state.liveMatch.players);
+    elements.liveUpdated.textContent = `Simulated feed · tick ${state.liveMatch.tick} · ${state.liveMatch.minute}' · updates every 4 seconds`;
   };
 
   const render = () => {
@@ -304,6 +511,7 @@ const init = () => {
     renderOddsTable(elements.oddsTable, fixtures);
     populateComparisonSelect(elements.comparisonFixture, fixtures, state.comparisonId);
     renderComparison(elements.comparisonContent, fixtures.find((fixture) => fixture.id === state.comparisonId));
+    renderLiveCenter();
   };
 
   populateLeagueFilter(elements.leagueFilter, data.leagues);
@@ -321,6 +529,16 @@ const init = () => {
     renderComparison(elements.comparisonContent, data.fixtures.find((fixture) => fixture.id === state.comparisonId));
   });
   render();
+
+  if (state.liveMatch) {
+    const timer = window.setInterval(() => {
+      state.liveMatch = advanceLiveMatch(state.liveMatch);
+      renderLiveCenter();
+      if (state.liveMatch.minute >= 90) {
+        window.clearInterval(timer);
+      }
+    }, 4000);
+  }
 };
 
 if (typeof module !== "undefined" && module.exports) {
@@ -334,7 +552,8 @@ if (typeof module !== "undefined" && module.exports) {
     formatKickoff,
     formatSnapshot,
     getBestPrice,
-    impliedProbability
+    impliedProbability,
+    advanceLiveMatch
   };
 }
 
