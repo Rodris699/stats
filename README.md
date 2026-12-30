@@ -7,6 +7,7 @@ A responsive static website for exploring sample football fixtures, team statist
 - League and team/venue filters
 - Fixture cards with sample match result odds
 - Team form, points and goal difference tables
+- Ekstraklasa game-by-game scores and match statistics
 - Sample odds board with implied probabilities
 - Bookmaker price comparison with best prices highlighted
 - Clear demo and responsible gambling notices

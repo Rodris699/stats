@@ -21,6 +21,15 @@ const filterTeams = (teams, league = "All", query = "") => {
   });
 };
 
+const filterGameStats = (games, league = "All", query = "") => {
+  const normalizedQuery = query.trim().toLowerCase();
+  return games.filter((game) => {
+    const matchesLeague = league === "All" || game.league === league;
+    const searchable = `${game.homeTeam} ${game.awayTeam} ${game.venue} ${game.league}`.toLowerCase();
+    return matchesLeague && (!normalizedQuery || searchable.includes(normalizedQuery));
+  });
+};
+
 const getSummary = (fixtures) => ({
   fixtures: fixtures.length,
   teams: new Set(fixtures.flatMap((fixture) => [fixture.homeTeam, fixture.awayTeam])).size,
@@ -141,6 +150,43 @@ const renderTeamTable = (container, teams) => {
   `;
 };
 
+const renderGameStats = (container, games) => {
+  if (games.length === 0) {
+    container.innerHTML = '<p class="empty-state">No game stats match the current filters.</p>';
+    return;
+  }
+  container.innerHTML = `
+    <table>
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Match</th>
+          <th>Score</th>
+          <th>Possession</th>
+          <th>Shots</th>
+          <th>On target</th>
+          <th>Corners</th>
+          <th>Yellow cards</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${games.map((game) => `
+          <tr>
+            <td>${formatSnapshot(game.date)}</td>
+            <td><strong>${escapeHtml(game.homeTeam)} vs ${escapeHtml(game.awayTeam)}</strong><small>${escapeHtml(game.venue)}</small></td>
+            <td><span class="price">${game.homeScore} – ${game.awayScore}</span></td>
+            <td><span class="price">${game.homeStats.possession}% / ${game.awayStats.possession}%</span></td>
+            <td><span class="price">${game.homeStats.shots} / ${game.awayStats.shots}</span></td>
+            <td><span class="price">${game.homeStats.shotsOnTarget} / ${game.awayStats.shotsOnTarget}</span></td>
+            <td><span class="price">${game.homeStats.corners} / ${game.awayStats.corners}</span></td>
+            <td><span class="price">${game.homeStats.yellowCards} / ${game.awayStats.yellowCards}</span></td>
+          </tr>
+        `).join("")}
+      </tbody>
+    </table>
+  `;
+};
+
 const renderOddsTable = (container, fixtures) => {
   if (fixtures.length === 0) {
     container.innerHTML = '<p class="empty-state">No odds match the current filters.</p>';
@@ -232,6 +278,7 @@ const init = () => {
     summary: document.getElementById("summary"),
     fixtureList: document.getElementById("fixture-list"),
     teamTable: document.getElementById("team-table"),
+    gameStatsTable: document.getElementById("game-stats-table"),
     oddsTable: document.getElementById("odds-table"),
     comparisonFixture: document.getElementById("comparison-fixture"),
     comparisonContent: document.getElementById("comparison-content"),
@@ -246,12 +293,14 @@ const init = () => {
   const render = () => {
     const fixtures = filterFixtures(data.fixtures, state.league, state.query);
     const teams = filterTeams(data.teams, state.league, state.query);
+    const games = filterGameStats(data.gameStats, state.league, state.query);
     if (!fixtures.some((fixture) => fixture.id === state.comparisonId)) {
       state.comparisonId = fixtures[0] ? fixtures[0].id : null;
     }
     renderSummary(elements.summary, fixtures);
     renderFixtures(elements.fixtureList, fixtures);
     renderTeamTable(elements.teamTable, teams);
+    renderGameStats(elements.gameStatsTable, games);
     renderOddsTable(elements.oddsTable, fixtures);
     populateComparisonSelect(elements.comparisonFixture, fixtures, state.comparisonId);
     renderComparison(elements.comparisonContent, fixtures.find((fixture) => fixture.id === state.comparisonId));
@@ -278,6 +327,7 @@ if (typeof module !== "undefined" && module.exports) {
   module.exports = {
     filterFixtures,
     filterTeams,
+    filterGameStats,
     getSummary,
     getGoalDifference,
     getPoints,

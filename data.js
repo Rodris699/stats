@@ -24,7 +24,7 @@ const makeBookmakerPrices = (home, draw, away) => [
 const footballData = {
   snapshot: "2026-01-15T12:00:00Z",
   disclaimer: "Sample data for demonstration only. Not live odds or betting advice.",
-  leagues: ["Premier League", "La Liga", "Serie A"],
+  leagues: ["Premier League", "La Liga", "Serie A", "Ekstraklasa"],
   teams: [
     {
       name: "Arsenal",
@@ -181,6 +181,84 @@ const footballData = {
       goalsAgainst: 29,
       cleanSheets: 5,
       form: ["L", "W", "D", "W", "L"]
+    },
+    {
+      name: "Legia Warsaw",
+      shortName: "LEG",
+      league: "Ekstraklasa",
+      played: 12,
+      wins: 8,
+      draws: 2,
+      losses: 2,
+      goalsFor: 24,
+      goalsAgainst: 12,
+      cleanSheets: 5,
+      form: ["W", "W", "D", "W", "W"]
+    },
+    {
+      name: "Raków Częstochowa",
+      shortName: "RAK",
+      league: "Ekstraklasa",
+      played: 12,
+      wins: 7,
+      draws: 3,
+      losses: 2,
+      goalsFor: 21,
+      goalsAgainst: 14,
+      cleanSheets: 4,
+      form: ["W", "D", "W", "W", "D"]
+    },
+    {
+      name: "Jagiellonia Białystok",
+      shortName: "JAG",
+      league: "Ekstraklasa",
+      played: 12,
+      wins: 6,
+      draws: 4,
+      losses: 2,
+      goalsFor: 19,
+      goalsAgainst: 13,
+      cleanSheets: 5,
+      form: ["D", "W", "W", "D", "W"]
+    },
+    {
+      name: "Lech Poznań",
+      shortName: "LEC",
+      league: "Ekstraklasa",
+      played: 12,
+      wins: 6,
+      draws: 3,
+      losses: 3,
+      goalsFor: 20,
+      goalsAgainst: 16,
+      cleanSheets: 3,
+      form: ["W", "L", "W", "D", "W"]
+    },
+    {
+      name: "Pogoń Szczecin",
+      shortName: "POG",
+      league: "Ekstraklasa",
+      played: 12,
+      wins: 5,
+      draws: 4,
+      losses: 3,
+      goalsFor: 17,
+      goalsAgainst: 15,
+      cleanSheets: 4,
+      form: ["D", "W", "L", "W", "D"]
+    },
+    {
+      name: "Warta Poznań",
+      shortName: "WAR",
+      league: "Ekstraklasa",
+      played: 12,
+      wins: 4,
+      draws: 3,
+      losses: 5,
+      goalsFor: 15,
+      goalsAgainst: 19,
+      cleanSheets: 2,
+      form: ["L", "D", "W", "L", "D"]
     }
   ],
   fixtures: [
@@ -273,6 +351,110 @@ const footballData = {
         btts: { yes: 1.75, no: 1.95 }
       },
       bookmakerPrices: makeBookmakerPrices(2.5, 3.4, 2.8)
+    },
+    {
+      id: "legia-warsaw-rakow-czestochowa",
+      league: "Ekstraklasa",
+      homeTeam: "Legia Warsaw",
+      awayTeam: "Raków Częstochowa",
+      kickoff: "2026-02-21T16:00:00Z",
+      venue: "Polish Army Stadium",
+      status: "Sample fixture",
+      odds: {
+        result: { home: 1.85, draw: 3.6, away: 4.1 },
+        totalGoals: { over: 1.7, under: 2.1 },
+        btts: { yes: 1.55, no: 2.3 }
+      },
+      bookmakerPrices: makeBookmakerPrices(1.85, 3.6, 4.1)
+    },
+    {
+      id: "jagiellonia-bialystok-lech-poznan",
+      league: "Ekstraklasa",
+      homeTeam: "Jagiellonia Białystok",
+      awayTeam: "Lech Poznań",
+      kickoff: "2026-02-22T14:30:00Z",
+      venue: "Białystok Municipal Stadium",
+      status: "Sample fixture",
+      odds: {
+        result: { home: 2.1, draw: 3.3, away: 3.4 },
+        totalGoals: { over: 1.8, under: 1.95 },
+        btts: { yes: 1.65, no: 2.05 }
+      },
+      bookmakerPrices: makeBookmakerPrices(2.1, 3.3, 3.4)
+    }
+  ],
+  gameStats: [
+    {
+      id: "legia-warsaw-warta-poznan-2026-01-03",
+      league: "Ekstraklasa",
+      date: "2026-01-03T14:00:00Z",
+      homeTeam: "Legia Warsaw",
+      awayTeam: "Warta Poznań",
+      homeScore: 3,
+      awayScore: 0,
+      venue: "Polish Army Stadium",
+      homeStats: { possession: 61, shots: 16, shotsOnTarget: 7, corners: 8, yellowCards: 1 },
+      awayStats: { possession: 39, shots: 7, shotsOnTarget: 2, corners: 3, yellowCards: 4 }
+    },
+    {
+      id: "rakow-czestochowa-pogon-szczecin-2026-01-04",
+      league: "Ekstraklasa",
+      date: "2026-01-04T16:15:00Z",
+      homeTeam: "Raków Częstochowa",
+      awayTeam: "Pogoń Szczecin",
+      homeScore: 2,
+      awayScore: 2,
+      venue: "Częstochowa Stadium",
+      homeStats: { possession: 54, shots: 12, shotsOnTarget: 5, corners: 6, yellowCards: 2 },
+      awayStats: { possession: 46, shots: 10, shotsOnTarget: 4, corners: 5, yellowCards: 3 }
+    },
+    {
+      id: "jagiellonia-bialystok-lech-poznan-2026-01-07",
+      league: "Ekstraklasa",
+      date: "2026-01-07T14:00:00Z",
+      homeTeam: "Jagiellonia Białystok",
+      awayTeam: "Lech Poznań",
+      homeScore: 1,
+      awayScore: 0,
+      venue: "Białystok Municipal Stadium",
+      homeStats: { possession: 57, shots: 13, shotsOnTarget: 5, corners: 7, yellowCards: 2 },
+      awayStats: { possession: 43, shots: 8, shotsOnTarget: 2, corners: 4, yellowCards: 5 }
+    },
+    {
+      id: "lech-poznan-legia-warsaw-2026-01-08",
+      league: "Ekstraklasa",
+      date: "2026-01-08T18:30:00Z",
+      homeTeam: "Lech Poznań",
+      awayTeam: "Legia Warsaw",
+      homeScore: 1,
+      awayScore: 2,
+      venue: "Krompol Arena",
+      homeStats: { possession: 49, shots: 11, shotsOnTarget: 4, corners: 5, yellowCards: 3 },
+      awayStats: { possession: 51, shots: 14, shotsOnTarget: 6, corners: 6, yellowCards: 2 }
+    },
+    {
+      id: "pogon-szczecin-jagiellonia-bialystok-2026-01-10",
+      league: "Ekstraklasa",
+      date: "2026-01-10T16:00:00Z",
+      homeTeam: "Pogoń Szczecin",
+      awayTeam: "Jagiellonia Białystok",
+      homeScore: 0,
+      awayScore: 1,
+      venue: "Floriana Arena",
+      homeStats: { possession: 52, shots: 9, shotsOnTarget: 2, corners: 4, yellowCards: 4 },
+      awayStats: { possession: 48, shots: 12, shotsOnTarget: 5, corners: 7, yellowCards: 1 }
+    },
+    {
+      id: "warta-poznan-rakow-czestochowa-2026-01-11",
+      league: "Ekstraklasa",
+      date: "2026-01-11T14:30:00Z",
+      homeTeam: "Warta Poznań",
+      awayTeam: "Raków Częstochowa",
+      homeScore: 1,
+      awayScore: 3,
+      venue: "Warta Poznań Stadium",
+      homeStats: { possession: 44, shots: 8, shotsOnTarget: 3, corners: 3, yellowCards: 5 },
+      awayStats: { possession: 56, shots: 15, shotsOnTarget: 8, corners: 9, yellowCards: 2 }
     }
   ]
 };

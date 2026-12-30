@@ -4,6 +4,7 @@ const data = require("../data.js");
 const {
   filterFixtures,
   filterTeams,
+  filterGameStats,
   getSummary,
   getGoalDifference,
   getPoints,
@@ -75,4 +76,25 @@ test("getBestPrice returns the highest bookmaker price", () => {
 test("impliedProbability converts decimal odds to a percentage", () => {
   assert.equal(impliedProbability(2), 50);
   assert.equal(impliedProbability(4), 25);
+});
+
+test("Ekstraklasa includes teams, fixtures and game-by-game stats", () => {
+  assert.ok(data.leagues.includes("Ekstraklasa"));
+  assert.equal(filterTeams(data.teams, "Ekstraklasa").length, 6);
+  assert.equal(filterFixtures(data.fixtures, "Ekstraklasa").length, 2);
+  assert.equal(data.gameStats.length, 6);
+
+  for (const game of data.gameStats) {
+    assert.ok(data.teams.some((team) => team.name === game.homeTeam));
+    assert.ok(data.teams.some((team) => team.name === game.awayTeam));
+    assert.equal(game.homeStats.possession + game.awayStats.possession, 100);
+    assert.ok(game.homeStats.shotsOnTarget <= game.homeStats.shots);
+    assert.ok(game.awayStats.shotsOnTarget <= game.awayStats.shots);
+  }
+});
+
+test("filterGameStats filters by league and team", () => {
+  assert.equal(filterGameStats(data.gameStats, "Ekstraklasa").length, 6);
+  assert.equal(filterGameStats(data.gameStats, "All", "legia").length, 2);
+  assert.equal(filterGameStats(data.gameStats, "All", "krompol").length, 1);
 });
