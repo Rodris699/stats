@@ -1,1 +1,293 @@
-document.querySelector('main p').textContent = 'Demo website with sample football data.';
+const data = typeof module !== "undefined" && module.exports ? require("./data.js") : footballData;
+
+const getGoalDifference = (team) => team.goalsFor - team.goalsAgainst;
+
+const getPoints = (team) => team.wins * 3 + team.draws;
+
+const filterFixtures = (fixtures, league = "All", query = "") => {
+  const normalizedQuery = query.trim().toLowerCase();
+  return fixtures.filter((fixture) => {
+    const matchesLeague = league === "All" || fixture.league === league;
+    const searchable = `${fixture.homeTeam} ${fixture.awayTeam} ${fixture.venue} ${fixture.league}`.toLowerCase();
+    return matchesLeague && (!normalizedQuery || searchable.includes(normalizedQuery));
+  });
+};
+
+const filterTeams = (teams, league = "All", query = "") => {
+  const normalizedQuery = query.trim().toLowerCase();
+  return teams.filter((team) => {
+    const matchesLeague = league === "All" || team.league === league;
+    return matchesLeague && (!normalizedQuery || team.name.toLowerCase().includes(normalizedQuery));
+  });
+};
+
+const getSummary = (fixtures) => ({
+  fixtures: fixtures.length,
+  teams: new Set(fixtures.flatMap((fixture) => [fixture.homeTeam, fixture.awayTeam])).size,
+  leagues: new Set(fixtures.map((fixture) => fixture.league)).size,
+  markets: fixtures.length * 3
+});
+
+const formatKickoff = (isoDate) => {
+  const formatted = new Intl.DateTimeFormat("en-GB", {
+    dateStyle: "medium",
+    timeStyle: "short",
+    timeZone: "UTC"
+  }).format(new Date(isoDate));
+  return `${formatted} UTC`;
+};
+
+const formatSnapshot = (isoDate) => new Intl.DateTimeFormat("en-GB", {
+  dateStyle: "medium",
+  timeZone: "UTC"
+}).format(new Date(isoDate));
+
+const getBestPrice = (prices, key) => Math.max(...prices.map((price) => price[key]));
+
+const impliedProbability = (odds) => Math.round((100 / odds) * 10) / 10;
+
+const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (character) => ({
+  "&": "&amp;",
+  "<": "&lt;",
+  ">": "&gt;",
+  '"': "&quot;",
+  "'": "&#39;"
+}[character]));
+
+const renderSummary = (container, fixtures) => {
+  const summary = getSummary(fixtures);
+  const cards = [
+    { label: "Fixtures", value: summary.fixtures },
+    { label: "Teams in view", value: summary.teams },
+    { label: "Leagues", value: summary.leagues },
+    { label: "Sample markets", value: summary.markets }
+  ];
+  container.innerHTML = cards.map((card) => `
+    <article class="summary-card">
+      <span>${card.label}</span>
+      <strong>${card.value}</strong>
+    </article>
+  `).join("");
+};
+
+const renderFixtures = (container, fixtures) => {
+  if (fixtures.length === 0) {
+    container.innerHTML = '<p class="empty-state">No fixtures match the current filters.</p>';
+    return;
+  }
+  container.innerHTML = fixtures.map((fixture) => `
+    <article class="fixture-card">
+      <div class="fixture-meta">
+        <span class="tag">${escapeHtml(fixture.league)}</span>
+        <span>${escapeHtml(fixture.status)}</span>
+      </div>
+      <p class="fixture-date">${formatKickoff(fixture.kickoff)}</p>
+      <div class="fixture-teams">
+        <span>${escapeHtml(fixture.homeTeam)}</span>
+        <span class="versus">vs</span>
+        <span>${escapeHtml(fixture.awayTeam)}</span>
+      </div>
+      <p class="fixture-venue">${escapeHtml(fixture.venue)}</p>
+      <div class="fixture-odds">
+        <div><span>${escapeHtml(fixture.homeTeam)} win</span><strong>${fixture.odds.result.home.toFixed(2)}</strong></div>
+        <div><span>Draw</span><strong>${fixture.odds.result.draw.toFixed(2)}</strong></div>
+        <div><span>${escapeHtml(fixture.awayTeam)} win</span><strong>${fixture.odds.result.away.toFixed(2)}</strong></div>
+      </div>
+    </article>
+  `).join("");
+};
+
+const renderTeamTable = (container, teams) => {
+  if (teams.length === 0) {
+    container.innerHTML = '<p class="empty-state">No teams match the current filters.</p>';
+    return;
+  }
+  const sortedTeams = [...teams].sort((a, b) => getPoints(b) - getPoints(a) || getGoalDifference(b) - getGoalDifference(a));
+  container.innerHTML = `
+    <table>
+      <thead>
+        <tr>
+          <th>Team</th>
+          <th>League</th>
+          <th>P</th>
+          <th>W</th>
+          <th>D</th>
+          <th>L</th>
+          <th>GF</th>
+          <th>GA</th>
+          <th>GD</th>
+          <th>CS</th>
+          <th>Form</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${sortedTeams.map((team) => `
+          <tr>
+            <td><strong>${escapeHtml(team.name)}</strong><small>${escapeHtml(team.shortName)}</small></td>
+            <td>${escapeHtml(team.league)}</td>
+            <td>${team.played}</td>
+            <td>${team.wins}</td>
+            <td>${team.draws}</td>
+            <td>${team.losses}</td>
+            <td>${team.goalsFor}</td>
+            <td>${team.goalsAgainst}</td>
+            <td>${getGoalDifference(team) > 0 ? "+" : ""}${getGoalDifference(team)}</td>
+            <td>${team.cleanSheets}</td>
+            <td><div class="form">${team.form.map((result) => `<span class="form-${result.toLowerCase()}">${result}</span>`).join("")}</div></td>
+          </tr>
+        `).join("")}
+      </tbody>
+    </table>
+  `;
+};
+
+const renderOddsTable = (container, fixtures) => {
+  if (fixtures.length === 0) {
+    container.innerHTML = '<p class="empty-state">No odds match the current filters.</p>';
+    return;
+  }
+  container.innerHTML = `
+    <table>
+      <thead>
+        <tr>
+          <th>Fixture</th>
+          <th>Home</th>
+          <th>Draw</th>
+          <th>Away</th>
+          <th>Over 2.5</th>
+          <th>Under 2.5</th>
+          <th>BTTS Yes</th>
+          <th>BTTS No</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${fixtures.map((fixture) => `
+          <tr>
+            <td><strong>${escapeHtml(fixture.homeTeam)} vs ${escapeHtml(fixture.awayTeam)}</strong><small>${escapeHtml(fixture.league)}</small></td>
+            <td><span class="price">${fixture.odds.result.home.toFixed(2)}</span><small>${impliedProbability(fixture.odds.result.home).toFixed(1)}% implied</small></td>
+            <td><span class="price">${fixture.odds.result.draw.toFixed(2)}</span><small>${impliedProbability(fixture.odds.result.draw).toFixed(1)}% implied</small></td>
+            <td><span class="price">${fixture.odds.result.away.toFixed(2)}</span><small>${impliedProbability(fixture.odds.result.away).toFixed(1)}% implied</small></td>
+            <td><span class="price">${fixture.odds.totalGoals.over.toFixed(2)}</span></td>
+            <td><span class="price">${fixture.odds.totalGoals.under.toFixed(2)}</span></td>
+            <td><span class="price">${fixture.odds.btts.yes.toFixed(2)}</span></td>
+            <td><span class="price">${fixture.odds.btts.no.toFixed(2)}</span></td>
+          </tr>
+        `).join("")}
+      </tbody>
+    </table>
+  `;
+};
+
+const renderComparison = (container, fixture) => {
+  if (!fixture) {
+    container.innerHTML = '<p class="empty-state">Select a fixture to compare sample bookmaker prices.</p>';
+    return;
+  }
+  const bestHome = getBestPrice(fixture.bookmakerPrices, "home");
+  const bestDraw = getBestPrice(fixture.bookmakerPrices, "draw");
+  const bestAway = getBestPrice(fixture.bookmakerPrices, "away");
+  container.innerHTML = `
+    <p class="comparison-caption">${escapeHtml(fixture.homeTeam)} vs ${escapeHtml(fixture.awayTeam)} · ${formatKickoff(fixture.kickoff)}</p>
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Bookmaker</th>
+            <th>${escapeHtml(fixture.homeTeam)} win</th>
+            <th>Draw</th>
+            <th>${escapeHtml(fixture.awayTeam)} win</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${fixture.bookmakerPrices.map((price) => `
+            <tr>
+              <td><strong>${escapeHtml(price.bookmaker)}</strong></td>
+              <td class="${price.home === bestHome ? "best-price" : ""}"><span class="price">${price.home.toFixed(2)}</span><small>${impliedProbability(price.home).toFixed(1)}% implied</small></td>
+              <td class="${price.draw === bestDraw ? "best-price" : ""}"><span class="price">${price.draw.toFixed(2)}</span><small>${impliedProbability(price.draw).toFixed(1)}% implied</small></td>
+              <td class="${price.away === bestAway ? "best-price" : ""}"><span class="price">${price.away.toFixed(2)}</span><small>${impliedProbability(price.away).toFixed(1)}% implied</small></td>
+            </tr>
+          `).join("")}
+        </tbody>
+      </table>
+    </div>
+  `;
+};
+
+const populateLeagueFilter = (select, leagues) => {
+  select.innerHTML = ['All', ...leagues].map((league) => `<option value="${escapeHtml(league)}">${escapeHtml(league === "All" ? "All leagues" : league)}</option>`).join("");
+};
+
+const populateComparisonSelect = (select, fixtures, selectedId) => {
+  select.disabled = fixtures.length === 0;
+  select.innerHTML = fixtures.map((fixture) => `<option value="${escapeHtml(fixture.id)}">${escapeHtml(fixture.homeTeam)} vs ${escapeHtml(fixture.awayTeam)}</option>`).join("");
+  if (selectedId && fixtures.some((fixture) => fixture.id === selectedId)) {
+    select.value = selectedId;
+  }
+};
+
+const init = () => {
+  const elements = {
+    leagueFilter: document.getElementById("league-filter"),
+    teamSearch: document.getElementById("team-search"),
+    summary: document.getElementById("summary"),
+    fixtureList: document.getElementById("fixture-list"),
+    teamTable: document.getElementById("team-table"),
+    oddsTable: document.getElementById("odds-table"),
+    comparisonFixture: document.getElementById("comparison-fixture"),
+    comparisonContent: document.getElementById("comparison-content"),
+    snapshot: document.getElementById("data-snapshot")
+  };
+  const state = {
+    league: "All",
+    query: "",
+    comparisonId: data.fixtures[0] ? data.fixtures[0].id : null
+  };
+
+  const render = () => {
+    const fixtures = filterFixtures(data.fixtures, state.league, state.query);
+    const teams = filterTeams(data.teams, state.league, state.query);
+    if (!fixtures.some((fixture) => fixture.id === state.comparisonId)) {
+      state.comparisonId = fixtures[0] ? fixtures[0].id : null;
+    }
+    renderSummary(elements.summary, fixtures);
+    renderFixtures(elements.fixtureList, fixtures);
+    renderTeamTable(elements.teamTable, teams);
+    renderOddsTable(elements.oddsTable, fixtures);
+    populateComparisonSelect(elements.comparisonFixture, fixtures, state.comparisonId);
+    renderComparison(elements.comparisonContent, fixtures.find((fixture) => fixture.id === state.comparisonId));
+  };
+
+  populateLeagueFilter(elements.leagueFilter, data.leagues);
+  elements.snapshot.textContent = formatSnapshot(data.snapshot);
+  elements.leagueFilter.addEventListener("change", (event) => {
+    state.league = event.target.value;
+    render();
+  });
+  elements.teamSearch.addEventListener("input", (event) => {
+    state.query = event.target.value;
+    render();
+  });
+  elements.comparisonFixture.addEventListener("change", (event) => {
+    state.comparisonId = event.target.value;
+    renderComparison(elements.comparisonContent, data.fixtures.find((fixture) => fixture.id === state.comparisonId));
+  });
+  render();
+};
+
+if (typeof module !== "undefined" && module.exports) {
+  module.exports = {
+    filterFixtures,
+    filterTeams,
+    getSummary,
+    getGoalDifference,
+    getPoints,
+    formatKickoff,
+    formatSnapshot,
+    getBestPrice,
+    impliedProbability
+  };
+}
+
+if (typeof document !== "undefined") {
+  document.addEventListener("DOMContentLoaded", init);
+}
