@@ -33,6 +33,10 @@ npm run build
 
 Konfiguracja `output: 'export'` generuje statyczny build w katalogu `out`.
 
+## GitHub Pages
+
+Workflow `.github/workflows/pages.yml` buduje statyczny export i publikuje katalog `out` przez GitHub Actions. W **Settings → Pages → Source** wybierz **GitHub Actions**.
+
 ## Podpięcie zewnętrznego feedu
 
 Ustaw zmienną środowiskową `NEXT_PUBLIC_STATS_FEED_URL`. Jeśli jest pusta, aplikacja korzysta z mock JSON w `lib/mock-data.js`. Feed powinien zwracać rekordy w formacie trendów z mock danych.
