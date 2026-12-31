@@ -5,6 +5,7 @@ import { parse } from 'csv-parse/sync';
 const BASE = 'https://raw.githubusercontent.com/oladeeayo/open-matchday/master';
 const SEASON = '2627';
 const REFERENCE_DATE = process.env.DATA_REFERENCE_DATE || '2026-12-31';
+const REFERENCE_TIME = new Date(REFERENCE_DATE.length === 10 ? `${REFERENCE_DATE}T12:00:00Z` : REFERENCE_DATE).getTime();
 
 const toNumber = (value) => {
   if (value === undefined || value === null || value === '') return null;
@@ -102,61 +103,14 @@ const fixtureToMatch = (row, league, oddsRow) => ({
   source: 'open-matchday'
 });
 
-const positionMap = {
-  G: 'GK',
-  GK: 'GK',
-  'CD-L': 'DF',
-  'CD-R': 'DF',
-  CB: 'DF',
-  LB: 'DF',
-  RB: 'DF',
-  LM: 'MF',
-  RM: 'MF',
-  CM: 'MF',
-  CAM: 'MF',
-  LW: 'FW',
-  RW: 'FW',
-  ST: 'FW',
-  CF: 'FW'
-};
-
-const aggregatePlayers = (rows) => {
-  const players = new Map();
-  for (const row of rows) {
-    const key = `${row.team}|${row.player_id || row.name}`;
-    if (!players.has(key)) {
-      players.set(key, {
-        id: `player-${row.player_id || row.name}`,
-        name: row.name,
-        team: row.team,
-        position: positionMap[row.position] || row.position || '',
-        rating: null,
-        offsides: null,
-        minutes: 0,
-        goals: 0,
-        assists: 0,
-        shots: 0,
-        shotsOnTarget: 0,
-        fouls: 0,
-        yellowCards: 0,
-        redCards: 0,
-        gkSaves: 0,
-        source: 'open-matchday',
-        demo: false
-      });
-    }
-    const player = players.get(key);
-    player.minutes += toNumber(row.minutes) || 0;
-    player.goals += toNumber(row.goals) || 0;
-    player.assists += toNumber(row.assists) || 0;
-    player.shots += toNumber(row.shots) || 0;
-    player.shotsOnTarget += toNumber(row.sot) || 0;
-    player.fouls += toNumber(row.fouls_committed) || 0;
-    player.yellowCards += toNumber(row.yellow) || 0;
-    player.redCards += toNumber(row.red) || 0;
-    player.gkSaves += toNumber(row.saves) || 0;
-  }
-  return [...players.values()];
+const dedupeMatches = (matches) => {
+  const seen = new Set();
+  return matches.filter((match) => {
+    const key = `${match.competition?.name || ''}|${match.homeTeam.name}|${match.awayTeam.name}|${match.utcDate}`;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
 };
 
 async function main() {
@@ -166,23 +120,23 @@ async function main() {
   const leagues = summary.leagues.filter((item) => item.folder && ((item.results || 0) > 0 || (item.fixtures || 0) > 0));
   const resultMatches = [];
   const fixtureMatches = [];
-  const players = [];
 
   await mapWithConcurrency(leagues, 6, async (league) => {
-    const [results, fixtures, playersRows, oddsRows] = await Promise.all([
+    const [results, fixtures, oddsRows] = await Promise.all([
       parseCsv(`${BASE}/${league.folder}/results_${SEASON}.csv`),
       parseCsv(`${BASE}/${league.folder}/fixtures_${SEASON}.csv`),
-      parseCsv(`${BASE}/${league.folder}/players_${SEASON}.csv`),
       parseCsv(`${BASE}/${league.folder}/odds_fixtures_${SEASON}.csv`)
     ]);
     for (const row of results) resultMatches.push(resultToMatch(row, league));
     const oddsByKey = new Map(oddsRows.map((row) => [oddsKey(row), row]));
     for (const row of fixtures) fixtureMatches.push(fixtureToMatch(row, league, oddsByKey.get(oddsKey(row))));
-    players.push(...aggregatePlayers(playersRows));
   });
 
+  const uniqueResults = dedupeMatches(resultMatches);
+  const uniqueFixtures = dedupeMatches(fixtureMatches)
+    .filter((match) => new Date(match.utcDate).getTime() >= REFERENCE_TIME);
   const fixturesByLeague = new Map();
-  for (const match of fixtureMatches) {
+  for (const match of uniqueFixtures) {
     const league = match.competition?.name || 'Unknown';
     if (!fixturesByLeague.has(league)) fixturesByLeague.set(league, []);
     fixturesByLeague.get(league).push(match);
@@ -197,15 +151,14 @@ async function main() {
     source: 'open-matchday',
     referenceDate: REFERENCE_DATE,
     generatedAt: new Date().toISOString(),
-    matches: [...resultMatches, ...selectedFixtures],
-    players
+    matches: [...uniqueResults, ...selectedFixtures]
   };
   const outputDirectory = path.join('public', 'data');
   await mkdir(outputDirectory, { recursive: true });
   await writeFile(path.join(outputDirectory, 'open-matchday.json'), JSON.stringify(output));
-  console.log(`Saved ${output.matches.length} matches and ${players.length} players from ${leagues.length} leagues`);
+  console.log(`Saved ${output.matches.length} matches from ${leagues.length} leagues`);
 }
 
 main().catch((error) => {
-  console.warn(`open-matchday fetch failed: ${error.message}. Keeping mock fallback data.`);
+  console.warn(`open-matchday fetch failed: ${error.message}. Keeping existing data.`);
 });

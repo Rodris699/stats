@@ -1,19 +1,18 @@
 # TeamTrends — All Team Trends
 
-Nowoczesna aplikacja web do analizy serii statystycznych drużyn przed nadchodzącymi meczami. Frontend: Next.js, React, Tailwind CSS i wirtualizacja listy. Dane startowe pochodzą z mock API odniesionego do **31.12.2026**.
+Nowoczesna aplikacja web do analizy serii statystycznych drużyn przed nadchodzącymi meczami. Frontend: Next.js, React, Tailwind CSS i wirtualizacja listy. Dane pochodzą wyłącznie z rzeczywistych plików open-matchday i są odniesione do **31.12.2026**.
 
 ## Funkcje
 
 - Ciemny, analityczny interfejs w palecie Tree House Brown, Tender Rose Gold i Cinnamon Sand
-- Realne dane z open-matchday przez cały sezon oraz wyraźnie oznaczone demo mock dla brakujących rynków
-- Układ dwukolumnowy z filtrem po lewej i strumieniem kart po prawej
-- Przełączniki Drużyny / Zawodnicy / Watchlista
-- Filtry rynków, zakresu, okresu, ligi, H/A, jakości sygnału, bukmacherów i feedów kursowych
+- Przełączniki **Drużyny / Mecz po meczu / Watchlista**
+- Filtr wielokrotnego wyboru lig oraz wyszukiwarka drużyn, lig i meczów z dedupe meczu
 - Okna czasowe 24h / 48h / tydzień / maksimum (cały sezon)
 - Karty trendów z hit rate, średnią, H2H, momentum, kursem i watchlistą
-- Panel meczu z historią mecz po meczu, składem i statystykami sędziego
-- Plany Darmowy / Rozszerzony / Pro oraz presety filtrów
-- Sekcja „Jak czytać kartę trendu”
+- Widok **Mecz po meczu** dla lig z rzeczywistymi statystykami: szachownica kolejek i meczów, tryby domowy / wyjazdowy / łącznie / osobno H-A
+- Suwak progu linii, średnia i procent skuteczności oraz opis proponowanych zakładów
+- Panel meczu z historią mecz po meczu
+- Zapisywane presety filtrów
 - Responsive design z drawerem filtrów na mobile
 - Wirtualizacja listy dla tysięcy rekordów
 
@@ -30,23 +29,23 @@ Otwórz `http://localhost:3000`.
 
 ```bash
 npm test
-npm run build
+NEXT_PUBLIC_BASE_PATH=/stats npm run build
 ```
 
 Konfiguracja `output: 'export'` generuje statyczny build w katalogu `out`.
 
 ## GitHub Pages
 
-Workflow `.github/workflows/pages.yml` buduje statyczny export z `basePath: /stats` i publikuje katalog `out` przez GitHub Actions. W **Settings → Pages → Source** wybierz **GitHub Actions**.
+Workflow `.github/workflows/pages.yml` pobiera dane, buduje statyczny export z `basePath: /stats` i publikuje katalog `out` przez GitHub Actions. W **Settings → Pages → Source** wybierz **GitHub Actions**.
 
 ## open-matchday
 
-Workflow pobiera dane CSV z [open-matchday](https://github.com/oladeeayo/open-matchday) bez klucza API i zapisuje publiczny JSON w `public/data/open-matchday.json`. Źródło obejmuje wszystkie ligi z manifestu, wyniki, fixtures, corners, kartki, faule, strzały, offsides, interwencje bramkarskie, statystyki zawodników i kursy. Statystyki obejmują ponad 10 meczów na drużynę, a panel meczu pokazuje do 20 ostatnich spotkań. Brakujące rynki pozostają oznaczone jako **DEMO mock**. Jeśli pobieranie się nie powiedzie, workflow kontynuuje z danymi demo zamiast przerywać deployment.
+Workflow pobiera dane CSV z [open-matchday](https://github.com/oladeeayo/open-matchday) bez klucza API i zapisuje publiczny JSON w `public/data/open-matchday.json`. Źródło obejmuje wyniki, nadchodzące fixtures, rzuty rożne, kartki, faule, strzały, strzały celne, offsides, interwencje bramkarskie i dostępne kursy. Puste pola CSV oznaczają brak danych, nie zero. Statystyki obejmują pełną dostępną historię sezonu, a panel meczu pokazuje do 20 ostatnich spotkań. Widok Mecz po meczu pokazuje tylko ligi i rynki, dla których istnieją rzeczywiste statystyki.
 
 ## Podpięcie zewnętrznego feedu
 
-Ustaw zmienną środowiskową `NEXT_PUBLIC_STATS_FEED_URL`. Jeśli jest pusta, aplikacja korzysta z mock JSON w `lib/mock-data.js`. Feed powinien zwracać rekordy w formacie trendów z mock danych.
+Domyślnie aplikacja korzysta z `public/data/open-matchday.json`. Opcjonalnie można ustawić `NEXT_PUBLIC_STATS_FEED_URL`, jeśli zewnętrzny feed zwraca gotową listę trendów.
 
 ## Dane
 
-Wszystkie dane są syntetyczne i służą wyłącznie do demonstracji. Historia meczowa jest odświeżana względem 31.12.2026. Aplikacja nie jest źródłem live statystyk ani kursów i nie stanowi porady typu bettingowego.
+Aplikacja nie jest źródłem live statystyk ani kursów i nie stanowi porady typu bettingowego. Proponowane zakłady są wyłącznie opisem historycznych statystyk.

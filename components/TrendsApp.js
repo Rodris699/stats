@@ -5,11 +5,9 @@ import TopNav from './TopNav.js';
 import FilterSidebar from './FilterSidebar.js';
 import TrendFeed from './TrendFeed.js';
 import MatchDetailModal from './MatchDetailModal.js';
-import AccessPlans from './AccessPlans.js';
-import HelpSection from './HelpSection.js';
-import PlayersView from './PlayersView.js';
-import { fetchMatchDetail, fetchPlayers, fetchTrends } from '@/lib/api.js';
-import { canAccess } from '@/lib/access.js';
+import MatchByMatchView from './MatchByMatchView.js';
+import { fetchMatches, fetchMatchDetail, fetchTrends } from '@/lib/api.js';
+import { normalizeLeague } from '@/lib/open-matchday.js';
 import { DEFAULT_FILTERS, filterTrends, sortTrends } from '@/lib/trends.js';
 
 const readStorage = (key, fallback) => {
@@ -23,13 +21,11 @@ const readStorage = (key, fallback) => {
 
 export default function TrendsApp() {
   const [trends, setTrends] = useState([]);
-  const [players, setPlayers] = useState([]);
-  const [playersDemo, setPlayersDemo] = useState(true);
+  const [matches, setMatches] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [mode, setMode] = useState('teams');
   const [filters, setFilters] = useState(DEFAULT_FILTERS);
-  const [plan, setPlan] = useState('pro');
   const [watchlist, setWatchlist] = useState([]);
   const [presets, setPresets] = useState([]);
   const [selectedTrend, setSelectedTrend] = useState(null);
@@ -38,12 +34,11 @@ export default function TrendsApp() {
 
   useEffect(() => {
     let active = true;
-    Promise.all([fetchTrends(), fetchPlayers()])
-      .then(([trendData, playerData]) => {
+    Promise.all([fetchTrends(), fetchMatches()])
+      .then(([trendData, matchData]) => {
         if (active) {
           setTrends(trendData);
-          setPlayers(playerData.items);
-          setPlayersDemo(playerData.demo);
+          setMatches(matchData);
         }
       })
       .catch((feedError) => {
@@ -74,6 +69,18 @@ export default function TrendsApp() {
     });
   };
 
+  const availableLeagues = useMemo(() => {
+    const leagues = new Set();
+    for (const trend of trends) {
+      if (trend.league) leagues.add(trend.league);
+    }
+    for (const match of matches) {
+      const league = normalizeLeague(match.competition?.name || '');
+      if (league) leagues.add(league);
+    }
+    return [...leagues].sort((a, b) => a.localeCompare(b, 'pl'));
+  }, [trends, matches]);
+
   const filteredTrends = useMemo(
     () => sortTrends(filterTrends(trends, filters), filters.sortBy),
     [trends, filters]
@@ -83,13 +90,9 @@ export default function TrendsApp() {
     if (mode === 'watchlist') {
       return filteredTrends.filter((trend) => watchlist.includes(trend.id));
     }
-    if (plan === 'free') {
-      return filteredTrends.slice(0, 5);
-    }
     return filteredTrends;
-  }, [filteredTrends, mode, watchlist, plan]);
+  }, [filteredTrends, mode, watchlist]);
 
-  const hasRealTrends = trends.some((trend) => !trend.demo);
   const bttsOnly = filters.markets.length === 1 && filters.markets[0] === 'btts';
   const bttsHitRate = useMemo(() => {
     if (!bttsOnly || filteredTrends.length === 0) return 0;
@@ -107,7 +110,6 @@ export default function TrendsApp() {
   };
 
   const savePreset = () => {
-    if (!canAccess(plan, 'savedPresets')) return;
     const next = [...presets, { name: `Preset ${presets.length + 1}`, filters }];
     setPresets(next);
     localStorage.setItem('team-trends-presets', JSON.stringify(next));
@@ -136,9 +138,10 @@ export default function TrendsApp() {
     presets,
     onSavePreset: savePreset,
     onLoadPreset: loadPreset,
-    canSavePresets: canAccess(plan, 'savedPresets'),
-    canFullFilters: canAccess(plan, 'fullFilters')
+    availableLeagues
   };
+
+  const isMatchByMatch = mode === 'matchByMatch';
 
   return (
     <div className="min-h-screen bg-ink text-slate-100">
@@ -161,55 +164,42 @@ export default function TrendsApp() {
         <main className="min-w-0 flex-1">
           <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
             <div>
-              <p className="text-xs uppercase tracking-[0.18em] text-emerald-400">All Team Trends</p>
-              <h1 className="mt-1 text-2xl font-black tracking-tight sm:text-3xl">Analiza serii drużyn przed meczami</h1>
-              <p className="mt-2 text-sm text-slate-400">
-                Dane odniesione do 31.12.2026 · pełny sezon · {hasRealTrends ? 'REAL: open-matchday · DEMO: mock dla brakujących danych' : 'DEMO: dane mock'}
+              <p className="text-xs uppercase tracking-[0.18em] text-emerald-400">
+                {isMatchByMatch ? 'Match by Match' : 'All Team Trends'}
               </p>
-              {bttsOnly && (
+              <h1 className="mt-1 text-2xl font-black tracking-tight sm:text-3xl">
+                {isMatchByMatch ? 'Szachownica statystyk mecz po meczu' : 'Analiza serii drużyn przed meczami'}
+              </h1>
+              <p className="mt-2 text-sm text-slate-400">
+                Dane odniesione do 31.12.2026 · pełny sezon · REAL: open-matchday
+              </p>
+              {bttsOnly && !isMatchByMatch && (
                 <p className="mt-2 text-sm font-bold text-emerald-300">BTTS hit rate: {bttsHitRate}%</p>
               )}
             </div>
             <div className="text-right text-sm text-slate-400">
-              <p className="font-bold text-slate-200">{visibleTrends.length} trendów</p>
-              <p>Plan: {plan === 'pro' ? 'Pro' : plan === 'extended' ? 'Rozszerzony' : 'Darmowy'}</p>
+              <p className="font-bold text-slate-200">
+                {isMatchByMatch ? `${matches.length} meczów w feedzie` : `${visibleTrends.length} trendów`}
+              </p>
+              <p>Źródło: open-matchday</p>
             </div>
           </div>
 
-          {loading && <p className="rounded-2xl border border-slate-800 bg-panel p-8 text-center text-slate-400">Ładowanie trendów…</p>}
+          {loading && <p className="rounded-2xl border border-slate-800 bg-panel p-8 text-center text-slate-400">Ładowanie danych…</p>}
           {error && <p className="rounded-2xl border border-red-500/40 bg-red-500/10 p-8 text-center text-red-300">Błąd feeda: {error}</p>}
 
-          {!loading && !error && mode === 'teams' && (
-            <>
-              {plan === 'free' && (
-                <p className="mb-4 rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-sm text-amber-300">
-                  Plan Darmowy pokazuje ograniczoną liczbę 5 topowych trendów.
-                </p>
-              )}
-              <TrendFeed
-                trends={visibleTrends}
-                onOpen={openMatch}
-                onToggleWatchlist={toggleWatchlist}
-                watchlist={watchlist}
-                plan={plan}
-              />
-            </>
-          )}
-
-          {!loading && !error && mode === 'watchlist' && (
+          {!loading && !error && (mode === 'teams' || mode === 'watchlist') && (
             <TrendFeed
               trends={visibleTrends}
               onOpen={openMatch}
               onToggleWatchlist={toggleWatchlist}
               watchlist={watchlist}
-              plan={plan}
             />
           )}
 
-          {!loading && !error && mode === 'players' && <PlayersView players={players} demo={playersDemo} />}
-
-          <AccessPlans plan={plan} onPlanChange={setPlan} />
-          <HelpSection />
+          {!loading && !error && isMatchByMatch && (
+            <MatchByMatchView matches={matches} selectedLeagues={filters.leagues} />
+          )}
         </main>
       </div>
 

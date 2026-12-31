@@ -1,9 +1,9 @@
 'use client';
 
 import { X } from 'lucide-react';
-import { BOOKMAKERS, FEED_PROVIDERS, MARKETS } from '@/lib/mock-data.js';
+import { MARKETS } from '@/lib/constants.js';
 
-const inputClass = 'w-full rounded-lg border border-slate-800 bg-slate-900 px-3 py-2 text-sm outline-none focus:border-emerald-400 disabled:opacity-50';
+const inputClass = 'w-full rounded-lg border border-slate-800 bg-slate-900 px-3 py-2 text-sm outline-none focus:border-emerald-400';
 const labelClass = 'mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500';
 
 export default function FilterSidebar({
@@ -13,8 +13,7 @@ export default function FilterSidebar({
   presets,
   onSavePreset,
   onLoadPreset,
-  canSavePresets,
-  canFullFilters
+  availableLeagues = []
 }) {
   const toggleMarket = (key) => {
     const markets = filters.markets.includes(key)
@@ -23,12 +22,20 @@ export default function FilterSidebar({
     onFiltersChange({ markets });
   };
 
+  const selectedLeagues = filters.leagues || [];
+  const toggleLeague = (league) => {
+    const leagues = selectedLeagues.includes(league)
+      ? selectedLeagues.filter((item) => item !== league)
+      : [...selectedLeagues, league];
+    onFiltersChange({ leagues });
+  };
+
   return (
     <div className="rounded-2xl border border-slate-800 bg-panel p-4">
       <div className="mb-4 flex items-center justify-between">
         <div>
           <h2 className="font-bold">Filtry trendów</h2>
-          <p className="text-xs text-slate-500">Zakres, rynek i jakość sygnału</p>
+          <p className="text-xs text-slate-500">Zakres, liga, rynek i jakość sygnału</p>
         </div>
         {onClose && (
           <button type="button" onClick={onClose} className="rounded-lg p-2 text-slate-400 hover:bg-slate-800" aria-label="Zamknij filtry">
@@ -37,7 +44,7 @@ export default function FilterSidebar({
         )}
       </div>
 
-      <fieldset disabled={!canFullFilters} className="space-y-5 disabled:opacity-60">
+      <div className="space-y-5">
         <div className="flex gap-2">
           <button
             type="button"
@@ -54,6 +61,32 @@ export default function FilterSidebar({
             Wszystkie rynki
           </button>
         </div>
+
+        <section>
+          <div className="mb-2 flex items-center justify-between">
+            <p className={labelClass}>Ligi</p>
+            {selectedLeagues.length > 0 && (
+              <button type="button" onClick={() => onFiltersChange({ leagues: [] })} className="text-xs text-emerald-400">
+                Wyczyść
+              </button>
+            )}
+          </div>
+          <div className="max-h-48 space-y-1 overflow-y-auto rounded-lg border border-slate-800 bg-slate-900 p-2">
+            {availableLeagues.map((league) => (
+              <label key={league} className="flex items-center gap-2 text-xs text-slate-300">
+                <input
+                  type="checkbox"
+                  checked={selectedLeagues.includes(league)}
+                  onChange={() => toggleLeague(league)}
+                  className="accent-emerald-400"
+                />
+                {league}
+              </label>
+            ))}
+            {availableLeagues.length === 0 && <p className="text-xs text-slate-500">Brak lig w danych.</p>}
+          </div>
+        </section>
+
         <section>
           <p className={labelClass}>Rynki</p>
           <div className="grid grid-cols-2 gap-2">
@@ -141,23 +174,6 @@ export default function FilterSidebar({
           </label>
         </section>
 
-        <section className="grid grid-cols-2 gap-3">
-          <label>
-            <span className={labelClass}>Bukmacher</span>
-            <select value={filters.bookmaker} onChange={(event) => onFiltersChange({ bookmaker: event.target.value })} className={inputClass}>
-              <option value="all">Wszyscy</option>
-              {[...BOOKMAKERS, 'open-matchday'].map((item) => <option key={item} value={item}>{item}</option>)}
-            </select>
-          </label>
-          <label>
-            <span className={labelClass}>Feed kursowy</span>
-            <select value={filters.feedProvider} onChange={(event) => onFiltersChange({ feedProvider: event.target.value })} className={inputClass}>
-              <option value="all">Wszystkie</option>
-              {FEED_PROVIDERS.map((item) => <option key={item} value={item}>{item}</option>)}
-            </select>
-          </label>
-        </section>
-
         <label className="block">
           <span className={labelClass}>Sortowanie</span>
           <select value={filters.sortBy} onChange={(event) => onFiltersChange({ sortBy: event.target.value })} className={inputClass}>
@@ -168,28 +184,20 @@ export default function FilterSidebar({
             <option value="average">Najwyższa średnia</option>
           </select>
         </label>
-      </fieldset>
+      </div>
 
-      {!canFullFilters && (
-        <p className="mt-4 rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-300">
-          Pełne filtry są dostępne w planie Rozszerzony lub Pro.
-        </p>
-      )}
-
-      {canSavePresets && (
-        <section className="mt-5 border-t border-slate-800 pt-4">
-          <p className={labelClass}>Presety</p>
-          <div className="flex gap-2">
-            <button type="button" onClick={onSavePreset} className="flex-1 rounded-lg bg-emerald-400 px-3 py-2 text-sm font-bold text-slate-950">
-              Zapisz preset
-            </button>
-            <select onChange={(event) => onLoadPreset(event.target.value)} className={inputClass} defaultValue="">
-              <option value="">Wczytaj</option>
-              {presets.map((preset) => <option key={preset.name} value={preset.name}>{preset.name}</option>)}
-            </select>
-          </div>
-        </section>
-      )}
+      <section className="mt-5 border-t border-slate-800 pt-4">
+        <p className={labelClass}>Presety</p>
+        <div className="flex gap-2">
+          <button type="button" onClick={onSavePreset} className="flex-1 rounded-lg bg-emerald-400 px-3 py-2 text-sm font-bold text-slate-950">
+            Zapisz preset
+          </button>
+          <select onChange={(event) => onLoadPreset(event.target.value)} className={inputClass} defaultValue="">
+            <option value="">Wczytaj</option>
+            {presets.map((preset) => <option key={preset.name} value={preset.name}>{preset.name}</option>)}
+          </select>
+        </div>
+      </section>
     </div>
   );
 }
