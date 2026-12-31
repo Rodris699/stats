@@ -40,7 +40,7 @@ Workflow `.github/workflows/pages.yml` pobiera dane, buduje statyczny export z `
 
 ## open-matchday
 
-Workflow pobiera dane CSV z [open-matchday](https://github.com/oladeeayo/open-matchday) bez klucza API i zapisuje publiczny JSON w `public/data/open-matchday.json`. Źródło obejmuje wyniki, nadchodzące fixtures, rzuty rożne, kartki, faule, strzały, strzały celne, offsides, interwencje bramkarskie i dostępne kursy. Puste pola CSV oznaczają brak danych, nie zero. Statystyki obejmują pełną dostępną historię sezonu, a panel meczu pokazuje do 20 ostatnich spotkań. Widok Mecz po meczu pokazuje tylko ligi i rynki, dla których istnieją rzeczywiste statystyki.
+Workflow pobiera dane CSV z [open-matchday](https://github.com/oladeeayo/open-matchday) bez klucza API i zapisuje publiczny JSON w `public/data/open-matchday.json`. Źródło obejmuje wyniki, nadchodzące fixtures, rzuty rożne, kartki, faule, strzały, strzały celne, offsides, interwencje bramkarskie i dostępne kursy. Puste pola CSV oznaczają brak danych, nie zero. Statystyki obejmują pełną dostępną historię sezonu, a panel meczu pokazuje do 20 ostatnich spotkań. Widok Mecz po meczu pokazuje tylko ligi i rynki, dla których istnieją rzeczywiste statystyki. Zdublowane nazwy lig, np. Ligue 1, są rozdzielane po kraju, aby nie mieszać drużyn z różnych rozgrywek.
 
 ## Podpięcie zewnętrznego feedu
 
