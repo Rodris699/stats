@@ -39,4 +39,4 @@ Ustaw zmienną środowiskową `NEXT_PUBLIC_STATS_FEED_URL`. Jeśli jest pusta, a
 
 ## Dane
 
-Wszystkie dane są syntetyczne i służą wyłącznie do demonstracji. Aplikacja nie jest źródłem live statystyk ani kursów i nie stanowi porady typu bettingowego.
+Wszystkie dane są syntetyczne i służą wyłącznie do demonstracji. Historia meczowa jest odświeżana względem 31.12.2026. Aplikacja nie jest źródłem live statystyk ani kursów i nie stanowi porady typu bettingowego.

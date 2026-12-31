@@ -55,12 +55,14 @@ test('sorting supports hit rate and model value', () => {
   }
 });
 
-test('match detail includes history, squad and referee stats', () => {
+test('match detail includes history current to 31.12.2026, squad and referee stats', () => {
   const detail = getMatchDetail(mockTrends[0]);
   assert.equal(detail.history.length, 8);
   assert.equal(detail.squad.length, 5);
   assert.ok(detail.referee.name);
   assert.ok(detail.history.every((match) => typeof match.hit === 'boolean'));
+  assert.ok(detail.history.every((match) => new Date(match.date) <= new Date(REFERENCE_DATE)));
+  assert.equal(new Date(detail.history[0].date).getTime(), new Date(REFERENCE_DATE).getTime());
 });
 
 test('access plans expose features by tier', () => {
