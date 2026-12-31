@@ -4,7 +4,7 @@ import { useRef } from 'react';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import TrendCard from './TrendCard.js';
 
-export default function TrendFeed({ trends, onOpen, onToggleWatchlist, watchlist, plan }) {
+export default function TrendFeed({ trends, onOpen, onToggleWatchlist, watchlist }) {
   const parentRef = useRef(null);
   const virtualizer = useVirtualizer({
     count: trends.length,
@@ -39,7 +39,6 @@ export default function TrendFeed({ trends, onOpen, onToggleWatchlist, watchlist
                 onOpen={onOpen}
                 onToggleWatchlist={onToggleWatchlist}
                 isWatchlisted={watchlist.includes(trend.id)}
-                plan={plan}
               />
             </div>
           );

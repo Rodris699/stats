@@ -1,6 +1,5 @@
 {
-  "source": "mock-fallback",
+  "source": "open-matchday",
   "referenceDate": "2026-12-31",
-  "matches": [],
-  "players": []
+  "matches": []
 }

@@ -1,7 +1,6 @@
 'use client';
 
 import { ArrowDownRight, ArrowUpRight, Bookmark, BookmarkCheck } from 'lucide-react';
-import { canAccess } from '@/lib/access.js';
 import { formatKickoff, formatMarketLabel } from '@/lib/trends.js';
 
 function Crest({ short, color }) {
@@ -28,8 +27,7 @@ function AverageCompare({ label, leagueAverage, allowedAverage }) {
   );
 }
 
-export default function TrendCard({ trend, onOpen, onToggleWatchlist, isWatchlisted, plan }) {
-  const showFairOdds = canAccess(plan, 'fairOdds');
+export default function TrendCard({ trend, onOpen, onToggleWatchlist, isWatchlisted }) {
   const scopeLabel = trend.scope === 'match' ? 'Match total' : 'Team total';
   const periodLabel = trend.period === 'full' ? 'Full time' : '1st half';
 
@@ -62,8 +60,8 @@ export default function TrendCard({ trend, onOpen, onToggleWatchlist, isWatchlis
           <span className="rounded-full border border-slate-700 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-slate-300">
             {trend.venueSide}
           </span>
-          <span className={`rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide ${trend.demo ? 'bg-slate-800 text-slate-400' : 'bg-emerald-400/10 text-emerald-300'}`}>
-            {trend.demo ? 'DEMO' : 'REAL'}
+          <span className="rounded-full bg-emerald-400/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-emerald-300">
+            REAL
           </span>
         </div>
       </div>
@@ -132,7 +130,7 @@ export default function TrendCard({ trend, onOpen, onToggleWatchlist, isWatchlis
               <p className="text-xl font-black text-emerald-400">{trend.bestOdds.toFixed(2)}</p>
               <p className="text-[10px] text-slate-500">{trend.bookmaker} · {trend.feedProvider}</p>
             </div>
-            {showFairOdds && trend.fairOdds > 0 && (
+            {trend.fairOdds > 0 && (
               <div className="text-right">
                 <p className="text-[10px] uppercase tracking-wide text-slate-500">Fair / value</p>
                 <p className="text-sm font-bold text-slate-200">{trend.fairOdds.toFixed(2)}</p>

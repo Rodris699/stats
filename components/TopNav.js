@@ -1,10 +1,10 @@
 'use client';
 
-import { Search, SlidersHorizontal, Star, Users } from 'lucide-react';
+import { CalendarDays, Search, SlidersHorizontal, Star, Users } from 'lucide-react';
 
 const modes = [
   { id: 'teams', label: 'Drużyny' },
-  { id: 'players', label: 'Zawodnicy' },
+  { id: 'matchByMatch', label: 'Mecz po meczu' },
   { id: 'watchlist', label: 'Watchlista' }
 ];
 
@@ -31,7 +31,7 @@ export default function TopNav({ mode, onModeChange, filters, onFiltersChange, w
               }`}
             >
               {item.id === 'teams' && <Users size={15} />}
-              {item.id === 'players' && <Users size={15} />}
+              {item.id === 'matchByMatch' && <CalendarDays size={15} />}
               {item.id === 'watchlist' && <Star size={15} />}
               {item.label}
               {item.id === 'watchlist' && watchlistCount > 0 && (
@@ -47,7 +47,7 @@ export default function TopNav({ mode, onModeChange, filters, onFiltersChange, w
             <input
               value={filters.search}
               onChange={(event) => onFiltersChange({ search: event.target.value })}
-              placeholder="Drużyna lub liga"
+              placeholder="Drużyna, liga lub mecz"
               className="w-full rounded-xl border border-slate-800 bg-slate-900 py-2 pl-9 pr-3 text-sm outline-none placeholder:text-slate-500 focus:border-emerald-400"
             />
           </label>
