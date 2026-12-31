@@ -9,7 +9,7 @@
 html,
 body {
   min-height: 100%;
-  background: #05080f;
+  background: #2A1D17;
 }
 
 body {
@@ -18,5 +18,5 @@ body {
 
 * {
   scrollbar-width: thin;
-  scrollbar-color: #334155 #0b1220;
+  scrollbar-color: #6B4F3A #3B2A22;
 }

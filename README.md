@@ -4,7 +4,7 @@ Nowoczesna aplikacja web do analizy serii statystycznych drużyn przed nadchodz�
 
 ## Funkcje
 
-- Ciemny, analityczny interfejs z zielonymi sygnałami trendów i czerwonymi ostrzeżeniami
+- Ciemny, analityczny interfejs w palecie Tree House Brown, Tender Rose Gold i Cinnamon Sand
 - Układ dwukolumnowy z filtrem po lewej i strumieniem kart po prawej
 - Przełączniki Drużyny / Zawodnicy / Watchlista
 - Filtry rynków, zakresu, okresu, ligi, H/A, jakości sygnału, bukmacherów i feedów kursowych
