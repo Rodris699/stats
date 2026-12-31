@@ -8,9 +8,8 @@ import MatchDetailModal from './MatchDetailModal.js';
 import AccessPlans from './AccessPlans.js';
 import HelpSection from './HelpSection.js';
 import PlayersView from './PlayersView.js';
-import { fetchMatchDetail, fetchTrends } from '@/lib/api.js';
+import { fetchMatchDetail, fetchPlayers, fetchTrends } from '@/lib/api.js';
 import { canAccess } from '@/lib/access.js';
-import { PLAYERS } from '@/lib/mock-data.js';
 import { DEFAULT_FILTERS, filterTrends, sortTrends } from '@/lib/trends.js';
 
 const readStorage = (key, fallback) => {
@@ -24,6 +23,8 @@ const readStorage = (key, fallback) => {
 
 export default function TrendsApp() {
   const [trends, setTrends] = useState([]);
+  const [players, setPlayers] = useState([]);
+  const [playersDemo, setPlayersDemo] = useState(true);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [mode, setMode] = useState('teams');
@@ -37,9 +38,13 @@ export default function TrendsApp() {
 
   useEffect(() => {
     let active = true;
-    fetchTrends()
-      .then((data) => {
-        if (active) setTrends(data);
+    Promise.all([fetchTrends(), fetchPlayers()])
+      .then(([trendData, playerData]) => {
+        if (active) {
+          setTrends(trendData);
+          setPlayers(playerData.items);
+          setPlayersDemo(playerData.demo);
+        }
       })
       .catch((feedError) => {
         if (active) setError(feedError.message);
@@ -84,7 +89,7 @@ export default function TrendsApp() {
     return filteredTrends;
   }, [filteredTrends, mode, watchlist, plan]);
 
-  const hasRealTrends = trends.some((trend) => trend.source === 'football-data.org');
+  const hasRealTrends = trends.some((trend) => !trend.demo);
   const bttsOnly = filters.markets.length === 1 && filters.markets[0] === 'btts';
   const bttsHitRate = useMemo(() => {
     if (!bttsOnly || filteredTrends.length === 0) return 0;
@@ -159,7 +164,7 @@ export default function TrendsApp() {
               <p className="text-xs uppercase tracking-[0.18em] text-emerald-400">All Team Trends</p>
               <h1 className="mt-1 text-2xl font-black tracking-tight sm:text-3xl">Analiza serii drużyn przed meczami</h1>
               <p className="mt-2 text-sm text-slate-400">
-                Dane odniesione do 31.12.2026 · pełny sezon · {hasRealTrends ? 'REAL: gole/BTTS z football-data.org · DEMO: pozostałe rynki i zawodnicy' : 'DEMO: dane mock'}
+                Dane odniesione do 31.12.2026 · pełny sezon · {hasRealTrends ? 'REAL: open-matchday · DEMO: mock dla brakujących danych' : 'DEMO: dane mock'}
               </p>
               {bttsOnly && (
                 <p className="mt-2 text-sm font-bold text-emerald-300">BTTS hit rate: {bttsHitRate}%</p>
@@ -201,7 +206,7 @@ export default function TrendsApp() {
             />
           )}
 
-          {!loading && !error && mode === 'players' && <PlayersView players={PLAYERS} />}
+          {!loading && !error && mode === 'players' && <PlayersView players={players} demo={playersDemo} />}
 
           <AccessPlans plan={plan} onPlanChange={setPlan} />
           <HelpSection />
