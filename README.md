@@ -1,39 +1,42 @@
-# Nexus Football Dashboard
+# TeamTrends — All Team Trends
 
-A responsive, futuristic static website for exploring simulated live football matches, player performance, team statistics, fixtures and decimal odds. It uses vanilla HTML, CSS and JavaScript with no runtime dependencies.
+Nowoczesna aplikacja web do analizy serii statystycznych drużyn przed nadchodzącymi meczami. Frontend: Next.js, React, Tailwind CSS i wirtualizacja listy. Dane startowe pochodzą z mock API odniesionego do **31.12.2026**.
 
-## Features
+## Funkcje
 
-- High-tech dark interface with neon accents and animated live indicators
-- Simulated live Ekstraklasa scoreboard updating every four seconds
-- Player metrics for goals, assists, shots, shots on target, fouls, offsides, cards and GK saves
-- Team metric cards for possession, shots, fouls, offsides, cards and GK saves
-- League and team/venue filters
-- Fixture cards with sample match result odds
-- Team form, points and goal difference tables
-- Ekstraklasa game-by-game scores and match statistics
-- Sample odds board with implied probabilities
-- Bookmaker price comparison with best prices highlighted
-- Clear simulation and responsible gambling notices
+- Ciemny, analityczny interfejs z zielonymi sygnałami trendów i czerwonymi ostrzeżeniami
+- Układ dwukolumnowy z filtrem po lewej i strumieniem kart po prawej
+- Przełączniki Drużyny / Zawodnicy / Watchlista
+- Filtry rynków, zakresu, okresu, ligi, H/A, jakości sygnału, bukmacherów i feedów kursowych
+- Karty trendów z hit rate, średnią, H2H, momentum, kursem i watchlistą
+- Panel meczu z historią mecz po meczu, składem i statystykami sędziego
+- Plany Darmowy / Rozszerzony / Pro oraz presety filtrów
+- Sekcja „Jak czytać kartę trendu”
+- Responsive design z drawerem filtrów na mobile
+- Wirtualizacja listy dla tysięcy rekordów
 
-## Run locally
-
-Open `index.html` in a browser, or serve the directory on loopback:
+## Uruchomienie
 
 ```bash
-python3 -m http.server 8000 --bind 127.0.0.1
+npm install
+npm run dev
 ```
 
-Then visit `http://127.0.0.1:8000`.
+Otwórz `http://localhost:3000`.
 
-## Test
-
-Requires Node.js 22 or newer:
+## Testy i build
 
 ```bash
 npm test
+npm run build
 ```
 
-## Data notice
+Konfiguracja `output: 'export'` generuje statyczny build w katalogu `out`.
 
-All data in `data.js` is synthetic sample data for demonstration only. Live updates are generated locally and are not real-time. The website is not live, verified or current, and it does not provide betting advice or predictions.
+## Podpięcie zewnętrznego feedu
+
+Ustaw zmienną środowiskową `NEXT_PUBLIC_STATS_FEED_URL`. Jeśli jest pusta, aplikacja korzysta z mock JSON w `lib/mock-data.js`. Feed powinien zwracać rekordy w formacie trendów z mock danych.
+
+## Dane
+
+Wszystkie dane są syntetyczne i służą wyłącznie do demonstracji. Aplikacja nie jest źródłem live statystyk ani kursów i nie stanowi porady typu bettingowego.
