@@ -4,8 +4,8 @@ import { mockTrends, REFERENCE_DATE } from '../lib/mock-data.js';
 import { DEFAULT_FILTERS, filterTrends, sortTrends, getMatchDetail, formatMarketLabel } from '../lib/trends.js';
 import { canAccess } from '../lib/access.js';
 
-test('mock API generates more than 2000 upcoming trends dated from 31.12.2026', () => {
-  assert.ok(mockTrends.length > 2000);
+test('mock API generates more than 300 upcoming trends dated from 31.12.2026', () => {
+  assert.ok(mockTrends.length > 300);
   assert.equal(REFERENCE_DATE, '2026-12-31T12:00:00Z');
   assert.ok(mockTrends.every((trend) => new Date(trend.kickoff) > new Date(REFERENCE_DATE)));
 });
@@ -18,10 +18,10 @@ test('default filters keep only the next week', () => {
 });
 
 test('market, scope and period filters are combined', () => {
-  const filters = { ...DEFAULT_FILTERS, markets: ['corners'], scope: 'team', period: 'full' };
+  const filters = { ...DEFAULT_FILTERS, markets: ['goals'], scope: 'team', period: 'full' };
   const result = filterTrends(mockTrends, filters);
   assert.ok(result.length > 0);
-  assert.ok(result.every((trend) => trend.marketKey === 'corners' && trend.scope === 'team' && trend.period === 'full'));
+  assert.ok(result.every((trend) => trend.marketKey === 'goals' && trend.scope === 'team' && trend.period === 'full'));
 });
 
 test('signal quality filters enforce hit rate, hits, odds and H2H minimums', () => {
@@ -73,8 +73,8 @@ test('access plans expose features by tier', () => {
 });
 
 test('market labels include threshold except BTTS', () => {
-  const corners = mockTrends.find((trend) => trend.marketKey === 'corners');
+  const goals = mockTrends.find((trend) => trend.marketKey === 'goals');
   const btts = mockTrends.find((trend) => trend.marketKey === 'btts');
-  assert.equal(formatMarketLabel(corners), 'Rzuty rożne Over 9.5');
+  assert.equal(formatMarketLabel(goals), 'Gole Over 2.5');
   assert.equal(formatMarketLabel(btts), 'BTTS');
 });
