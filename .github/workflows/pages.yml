@@ -29,11 +29,6 @@ jobs:
         uses: actions/configure-pages@v5
       - name: Install dependencies
         run: npm ci
-      - name: Fetch football-data matches
-        run: node scripts/fetch-football-data.mjs
-        env:
-          FOOTBALL_DATA_API_TOKEN: ${{ secrets.FOOTBALL_DATA_API_TOKEN }}
-          DATA_REFERENCE_DATE: 2026-12-31
       - name: Build static export
         run: npm run build
         env:

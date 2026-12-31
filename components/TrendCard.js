@@ -55,7 +55,7 @@ export default function TrendCard({ trend, onOpen, onToggleWatchlist, isWatchlis
                 <ArrowDownRight className="shrink-0 text-red-400" size={18} />
               )}
             </div>
-            <p className="truncate text-xs text-slate-500">{trend.league}{trend.matchday ? ` · Kolejka ${trend.matchday}` : ''}</p>
+            <p className="truncate text-xs text-slate-500">{trend.league}</p>
           </div>
         </div>
         <span className="rounded-full border border-slate-700 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-slate-300">
@@ -120,25 +120,19 @@ export default function TrendCard({ trend, onOpen, onToggleWatchlist, isWatchlis
       </div>
 
       <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-800 bg-slate-900 p-3">
-        {trend.bestOdds > 0 ? (
-          <>
-            <div>
-              <p className="text-[10px] uppercase tracking-wide text-slate-500">Najlepszy kurs</p>
-              <p className="text-xl font-black text-emerald-400">{trend.bestOdds.toFixed(2)}</p>
-              <p className="text-[10px] text-slate-500">{trend.bookmaker} · {trend.feedProvider}</p>
-            </div>
-            {showFairOdds && (
-              <div className="text-right">
-                <p className="text-[10px] uppercase tracking-wide text-slate-500">Fair / value</p>
-                <p className="text-sm font-bold text-slate-200">{trend.fairOdds.toFixed(2)}</p>
-                <p className={`text-xs font-bold ${trend.valuePercent >= 0 ? 'text-emerald-400' : 'text-red-400'}`}>
-                  {trend.valuePercent >= 0 ? '+' : ''}{trend.valuePercent}%
-                </p>
-              </div>
-            )}
-          </>
-        ) : (
-          <p className="text-sm text-slate-400">Brak kursu w feedzie</p>
+        <div>
+          <p className="text-[10px] uppercase tracking-wide text-slate-500">Najlepszy kurs</p>
+          <p className="text-xl font-black text-emerald-400">{trend.bestOdds.toFixed(2)}</p>
+          <p className="text-[10px] text-slate-500">{trend.bookmaker} · {trend.feedProvider}</p>
+        </div>
+        {showFairOdds && (
+          <div className="text-right">
+            <p className="text-[10px] uppercase tracking-wide text-slate-500">Fair / value</p>
+            <p className="text-sm font-bold text-slate-200">{trend.fairOdds.toFixed(2)}</p>
+            <p className={`text-xs font-bold ${trend.valuePercent >= 0 ? 'text-emerald-400' : 'text-red-400'}`}>
+              {trend.valuePercent >= 0 ? '+' : ''}{trend.valuePercent}%
+            </p>
+          </div>
         )}
         <button
           type="button"

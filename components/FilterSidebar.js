@@ -130,7 +130,7 @@ export default function FilterSidebar({
             <span className={labelClass}>Bukmacher</span>
             <select value={filters.bookmaker} onChange={(event) => onFiltersChange({ bookmaker: event.target.value })} className={inputClass}>
               <option value="all">Wszyscy</option>
-              {[...BOOKMAKERS, 'football-data.org'].map((item) => <option key={item} value={item}>{item}</option>)}
+              {BOOKMAKERS.map((item) => <option key={item} value={item}>{item}</option>)}
             </select>
           </label>
           <label>
