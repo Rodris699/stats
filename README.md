@@ -35,7 +35,7 @@ Konfiguracja `output: 'export'` generuje statyczny build w katalogu `out`.
 
 ## GitHub Pages
 
-Workflow `.github/workflows/pages.yml` buduje statyczny export i publikuje katalog `out` przez GitHub Actions. W **Settings → Pages → Source** wybierz **GitHub Actions**.
+Workflow `.github/workflows/pages.yml` buduje statyczny export z `basePath: /stats` i publikuje katalog `out` przez GitHub Actions. W **Settings → Pages → Source** wybierz **GitHub Actions**.
 
 ## Podpięcie zewnętrznego feedu
 
