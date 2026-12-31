@@ -81,3 +81,15 @@ test('normalizes Primera Division to La Liga', () => {
   assert.ok(trends.length > 0);
   assert.ok(trends.every((trend) => trend.league === 'La Liga'));
 });
+
+test('uses more than 10 historical matches for stats and history', () => {
+  const finishedMatches = Array.from({ length: 12 }, (_, index) => ({
+    ...payload.matches[0],
+    id: 100 + index,
+    utcDate: new Date(Date.UTC(2026, 0, index + 1, 15)).toISOString()
+  }));
+  const trends = mapFootballDataMatches({ matches: [...finishedMatches, payload.matches[2]] }, '2026-12-31');
+  const trend = trends.find((item) => item.id === 'fd-3-H-goals-match-full');
+  assert.ok(trend.total >= 12);
+  assert.equal(trend.history.length, 12);
+});
