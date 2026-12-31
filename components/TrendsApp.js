@@ -85,6 +85,13 @@ export default function TrendsApp() {
   }, [filteredTrends, mode, watchlist, plan]);
 
   const hasRealTrends = trends.some((trend) => trend.source === 'football-data.org');
+  const bttsOnly = filters.markets.length === 1 && filters.markets[0] === 'btts';
+  const bttsHitRate = useMemo(() => {
+    if (!bttsOnly || filteredTrends.length === 0) return 0;
+    const hits = filteredTrends.reduce((sum, trend) => sum + trend.hits, 0);
+    const total = filteredTrends.reduce((sum, trend) => sum + trend.total, 0);
+    return total > 0 ? Math.round((hits / total) * 100) : 0;
+  }, [bttsOnly, filteredTrends]);
 
   const toggleWatchlist = (id) => {
     const next = watchlist.includes(id)
@@ -154,6 +161,9 @@ export default function TrendsApp() {
               <p className="mt-2 text-sm text-slate-400">
                 Dane odniesione do 31.12.2026 · pełny sezon · {hasRealTrends ? 'REAL: gole/BTTS z football-data.org · DEMO: pozostałe rynki i zawodnicy' : 'DEMO: dane mock'}
               </p>
+              {bttsOnly && (
+                <p className="mt-2 text-sm font-bold text-emerald-300">BTTS hit rate: {bttsHitRate}%</p>
+              )}
             </div>
             <div className="text-right text-sm text-slate-400">
               <p className="font-bold text-slate-200">{visibleTrends.length} trendów</p>

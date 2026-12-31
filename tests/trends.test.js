@@ -25,6 +25,12 @@ test('market, scope and period filters are combined', () => {
   assert.ok(result.every((trend) => trend.marketKey === 'goals' && trend.scope === 'team' && trend.period === 'full'));
 });
 
+test('BTTS-only filter returns only BTTS trends', () => {
+  const result = filterTrends(mockTrends, { ...DEFAULT_FILTERS, markets: ['btts'] });
+  assert.ok(result.length > 0);
+  assert.ok(result.every((trend) => trend.marketKey === 'btts'));
+});
+
 test('signal quality filters enforce hit rate, hits, odds and H2H minimums', () => {
   const filters = {
     ...DEFAULT_FILTERS,
