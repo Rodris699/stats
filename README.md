@@ -6,11 +6,11 @@ Nowoczesna aplikacja web do analizy serii statystycznych drużyn przed nadchodz�
 
 - Ciemny, analityczny interfejs w palecie Tree House Brown, Tender Rose Gold i Cinnamon Sand
 - Przełączniki **Drużyny / Mecz po meczu / Watchlista**
-- Filtr wielokrotnego wyboru lig oraz wyszukiwarka drużyn, lig i meczów z dedupe meczu
+- Filtr wielokrotnego wyboru lig z wyszukiwarką nazw oraz wyszukiwarka drużyn, lig i meczów z dedupe meczu
 - Okna czasowe 24h / 48h / tydzień / maksimum (cały sezon)
 - Karty trendów z hit rate, średnią, H2H, momentum, kursem i watchlistą
-- Widok **Mecz po meczu** dla lig z rzeczywistymi statystykami: szachownica kolejek i meczów, tryby domowy / wyjazdowy / łącznie / osobno H-A
-- Suwak progu linii, średnia i procent skuteczności oraz opis proponowanych zakładów
+- Widok **Mecz po meczu** dla lig z rzeczywistymi statystykami: macierz Drużyny × kolejki, wybór lig w tym La Liga, tryby osobno / łącznie oraz filtry domowe / wyjazdowe
+- Suwak progu linii, średnia i procent skuteczności oraz proponowane zakłady z jednoznacznym zakresem: własna linia drużyny albo mecz łącznie obu drużyn
 - Panel meczu z historią mecz po meczu
 - Zapisywane presety filtrów
 - Responsive design z drawerem filtrów na mobile

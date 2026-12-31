@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import { X } from 'lucide-react';
 import { MARKETS } from '@/lib/constants.js';
 
@@ -15,6 +16,8 @@ export default function FilterSidebar({
   onLoadPreset,
   availableLeagues = []
 }) {
+  const [leagueQuery, setLeagueQuery] = useState('');
+
   const toggleMarket = (key) => {
     const markets = filters.markets.includes(key)
       ? filters.markets.filter((item) => item !== key)
@@ -23,6 +26,9 @@ export default function FilterSidebar({
   };
 
   const selectedLeagues = filters.leagues || [];
+  const filteredLeagues = availableLeagues.filter((league) =>
+    league.toLowerCase().includes(leagueQuery.trim().toLowerCase())
+  );
   const toggleLeague = (league) => {
     const leagues = selectedLeagues.includes(league)
       ? selectedLeagues.filter((item) => item !== league)
@@ -71,8 +77,15 @@ export default function FilterSidebar({
               </button>
             )}
           </div>
+          <input
+            type="search"
+            value={leagueQuery}
+            onChange={(event) => setLeagueQuery(event.target.value)}
+            placeholder="Wpisz ligę, np. La Liga"
+            className={`${inputClass} mb-2`}
+          />
           <div className="max-h-48 space-y-1 overflow-y-auto rounded-lg border border-slate-800 bg-slate-900 p-2">
-            {availableLeagues.map((league) => (
+            {filteredLeagues.map((league) => (
               <label key={league} className="flex items-center gap-2 text-xs text-slate-300">
                 <input
                   type="checkbox"
@@ -83,7 +96,7 @@ export default function FilterSidebar({
                 {league}
               </label>
             ))}
-            {availableLeagues.length === 0 && <p className="text-xs text-slate-500">Brak lig w danych.</p>}
+            {filteredLeagues.length === 0 && <p className="text-xs text-slate-500">Brak lig pasujących do wyszukiwania.</p>}
           </div>
         </section>
 
