@@ -1,9 +1,8 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { MARKET_THRESHOLDS } from '@/lib/open-matchday.js';
+import { MATCH_MARKET_THRESHOLDS, TEAM_MARKET_THRESHOLDS } from '@/lib/open-matchday.js';
 import {
-  DEFAULT_TEAM_THRESHOLDS,
   MATCH_BY_MATCH_BASES,
   MATCH_BY_MATCH_MARKETS,
   MATCH_BY_MATCH_VENUES,
@@ -53,7 +52,7 @@ export default function MatchByMatchView({ matches, selectedLeagues = [] }) {
   const activeLeague = leagues.includes(selectedLeague) ? selectedLeague : leagues[0] || '';
   const market = MATCH_BY_MATCH_MARKETS.find((item) => item.key === marketKey) || MATCH_BY_MATCH_MARKETS[0];
   const thresholdKey = `${basis}:${marketKey}`;
-  const threshold = thresholds[thresholdKey] ?? (basis === 'match' ? MARKET_THRESHOLDS[marketKey] : DEFAULT_TEAM_THRESHOLDS[marketKey]);
+  const threshold = thresholds[thresholdKey] ?? (basis === 'match' ? MATCH_MARKET_THRESHOLDS[marketKey] : TEAM_MARKET_THRESHOLDS[marketKey]);
   const maxObserved = market.max * (basis === 'match' ? 1.7 : 1);
   const maxThreshold = Math.ceil(maxObserved);
 

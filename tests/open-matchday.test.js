@@ -105,3 +105,16 @@ test('returns no trends without finished match history', () => {
   const trends = mapOpenMatchdayMatches({ matches: [upcoming] }, '2026-12-31');
   assert.equal(trends.length, 0);
 });
+
+test('uses different thresholds for team total and match total', () => {
+  const trends = mapOpenMatchdayMatches(payload, '2026-12-31');
+  const teamShots = trends.find((trend) => trend.id === 'om-fixture-test-H-shots-team-full');
+  const matchShots = trends.find((trend) => trend.id === 'om-fixture-test-H-shots-match-full');
+
+  assert.equal(teamShots.threshold, 11.5);
+  assert.equal(matchShots.threshold, 24.5);
+  assert.equal(teamShots.average, 13);
+  assert.equal(matchShots.average, 19);
+  assert.equal(teamShots.hits, 1);
+  assert.equal(matchShots.hits, 0);
+});
