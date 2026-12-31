@@ -37,6 +37,10 @@ Konfiguracja `output: 'export'` generuje statyczny build w katalogu `out`.
 
 Workflow `.github/workflows/pages.yml` buduje statyczny export z `basePath: /stats` i publikuje katalog `out` przez GitHub Actions. W **Settings → Pages → Source** wybierz **GitHub Actions**.
 
+## football-data.org
+
+Workflow pobiera mecze przy użyciu secretu `FOOTBALL_DATA_API_TOKEN` i zapisuje publiczny JSON w `public/data/football-data-matches.json`. Aplikacja mapuje realne mecze tylko dla rynków **Gole** i **BTTS**; pozostałe rynki są ukryte, ponieważ ten endpoint ich nie dostarcza.
+
 ## Podpięcie zewnętrznego feedu
 
 Ustaw zmienną środowiskową `NEXT_PUBLIC_STATS_FEED_URL`. Jeśli jest pusta, aplikacja korzysta z mock JSON w `lib/mock-data.js`. Feed powinien zwracać rekordy w formacie trendów z mock danych.
