@@ -58,9 +58,14 @@ export default function TrendCard({ trend, onOpen, onToggleWatchlist, isWatchlis
             <p className="truncate text-xs text-slate-500">{trend.league}{trend.matchday ? ` · Kolejka ${trend.matchday}` : ''}</p>
           </div>
         </div>
-        <span className="rounded-full border border-slate-700 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-slate-300">
-          {trend.venueSide}
-        </span>
+        <div className="flex flex-col items-end gap-1">
+          <span className="rounded-full border border-slate-700 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-slate-300">
+            {trend.venueSide}
+          </span>
+          <span className={`rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide ${trend.source === 'football-data.org' ? 'bg-emerald-400/10 text-emerald-300' : 'bg-slate-800 text-slate-400'}`}>
+            {trend.source === 'football-data.org' ? 'REAL' : 'DEMO'}
+          </span>
+        </div>
       </div>
 
       <div className="mt-3 flex flex-wrap items-center gap-2">

@@ -4,10 +4,11 @@ import { mockTrends, REFERENCE_DATE } from '../lib/mock-data.js';
 import { DEFAULT_FILTERS, filterTrends, sortTrends, getMatchDetail, formatMarketLabel } from '../lib/trends.js';
 import { canAccess } from '../lib/access.js';
 
-test('mock API generates more than 300 upcoming trends dated from 31.12.2026', () => {
-  assert.ok(mockTrends.length > 300);
+test('mock API generates more than 2000 labeled demo trends dated from 31.12.2026', () => {
+  assert.ok(mockTrends.length > 2000);
   assert.equal(REFERENCE_DATE, '2026-12-31T12:00:00Z');
   assert.ok(mockTrends.every((trend) => new Date(trend.kickoff) > new Date(REFERENCE_DATE)));
+  assert.ok(mockTrends.every((trend) => trend.source === 'mock' && trend.demo === true));
 });
 
 test('default filters keep only the next week', () => {
