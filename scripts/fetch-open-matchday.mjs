@@ -1,6 +1,7 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { parse } from 'csv-parse/sync';
+import { countLeagueNames, getCompetitionName } from '../lib/leagues.js';
 
 const BASE = 'https://raw.githubusercontent.com/oladeeayo/open-matchday/master';
 const SEASON = '2627';
@@ -61,7 +62,7 @@ const resultToMatch = (row, league) => ({
   id: `result-${league.folder}-${row.gw}-${row.date}-${row.home}-${row.away}`,
   status: 'FINISHED',
   utcDate: toUtcDate(row.date, row.time),
-  competition: { name: league.league },
+  competition: { name: league.competitionName || league.league },
   matchday: toNumber(row.gw),
   homeTeam: { name: row.home, tla: shortName(row.home) },
   awayTeam: { name: row.away, tla: shortName(row.away) },
@@ -90,7 +91,7 @@ const fixtureToMatch = (row, league, oddsRow) => ({
   id: `fixture-${league.folder}-${row.gw}-${row.date}-${row.home}-${row.away}`,
   status: 'SCHEDULED',
   utcDate: toUtcDate(row.date, row.time),
-  competition: { name: league.league },
+  competition: { name: league.competitionName || league.league },
   matchday: toNumber(row.gw),
   homeTeam: { name: row.home, tla: shortName(row.home) },
   awayTeam: { name: row.away, tla: shortName(row.away) },
@@ -117,19 +118,21 @@ async function main() {
   const response = await fetch(`${BASE}/build_summary.json`);
   if (!response.ok) throw new Error(`open-matchday build_summary returned ${response.status}`);
   const summary = await response.json();
+  const leagueNameCounts = countLeagueNames(summary.leagues);
   const leagues = summary.leagues.filter((item) => item.folder && ((item.results || 0) > 0 || (item.fixtures || 0) > 0));
   const resultMatches = [];
   const fixtureMatches = [];
 
   await mapWithConcurrency(leagues, 6, async (league) => {
+    const leagueWithName = { ...league, competitionName: getCompetitionName(league, leagueNameCounts) };
     const [results, fixtures, oddsRows] = await Promise.all([
       parseCsv(`${BASE}/${league.folder}/results_${SEASON}.csv`),
       parseCsv(`${BASE}/${league.folder}/fixtures_${SEASON}.csv`),
       parseCsv(`${BASE}/${league.folder}/odds_fixtures_${SEASON}.csv`)
     ]);
-    for (const row of results) resultMatches.push(resultToMatch(row, league));
+    for (const row of results) resultMatches.push(resultToMatch(row, leagueWithName));
     const oddsByKey = new Map(oddsRows.map((row) => [oddsKey(row), row]));
-    for (const row of fixtures) fixtureMatches.push(fixtureToMatch(row, league, oddsByKey.get(oddsKey(row))));
+    for (const row of fixtures) fixtureMatches.push(fixtureToMatch(row, leagueWithName, oddsByKey.get(oddsKey(row))));
   });
 
   const uniqueResults = dedupeMatches(resultMatches);
