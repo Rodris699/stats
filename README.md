@@ -5,7 +5,7 @@ Nowoczesna aplikacja web do analizy serii statystycznych drużyn przed nadchodz�
 ## Funkcje
 
 - Ciemny, analityczny interfejs w palecie Tree House Brown, Tender Rose Gold i Cinnamon Sand
-- Realne gole/BTTS z football-data.org przez cały sezon oraz wyraźnie oznaczone demo mock dla pozostałych rynków i zawodników
+- Realne dane z open-matchday przez cały sezon oraz wyraźnie oznaczone demo mock dla brakujących rynków
 - Układ dwukolumnowy z filtrem po lewej i strumieniem kart po prawej
 - Przełączniki Drużyny / Zawodnicy / Watchlista
 - Filtry rynków, zakresu, okresu, ligi, H/A, jakości sygnału, bukmacherów i feedów kursowych
@@ -39,9 +39,9 @@ Konfiguracja `output: 'export'` generuje statyczny build w katalogu `out`.
 
 Workflow `.github/workflows/pages.yml` buduje statyczny export z `basePath: /stats` i publikuje katalog `out` przez GitHub Actions. W **Settings → Pages → Source** wybierz **GitHub Actions**.
 
-## football-data.org
+## open-matchday
 
-Workflow pobiera mecze z dwóch sezonów i wszystkich lig dostępnych dla tokenu, używając secretu `FOOTBALL_DATA_API_TOKEN`, i zapisuje publiczny JSON w `public/data/football-data-matches.json`. Statystyki obejmują ponad 10 meczów na drużynę, a panel meczu pokazuje do 20 ostatnich spotkań. Aplikacja mapuje realne mecze dla rynków **Gole** i **BTTS**. Pozostałe rynki i statystyki zawodników pochodzą z wyraźnie oznaczonego demo mock, ponieważ ten endpoint ich nie dostarcza. Jeśli pobieranie API się nie powiedzie, workflow kontynuuje z danymi demo zamiast przerywać deployment.
+Workflow pobiera dane CSV z [open-matchday](https://github.com/oladeeayo/open-matchday) bez klucza API i zapisuje publiczny JSON w `public/data/open-matchday.json`. Źródło obejmuje wszystkie ligi z manifestu, wyniki, fixtures, corners, kartki, faule, strzały, offsides, interwencje bramkarskie, statystyki zawodników i kursy. Statystyki obejmują ponad 10 meczów na drużynę, a panel meczu pokazuje do 20 ostatnich spotkań. Brakujące rynki pozostają oznaczone jako **DEMO mock**. Jeśli pobieranie się nie powiedzie, workflow kontynuuje z danymi demo zamiast przerywać deployment.
 
 ## Podpięcie zewnętrznego feedu
 
