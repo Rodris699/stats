@@ -69,3 +69,15 @@ test('returns no trends without finished match history', () => {
   const trends = mapFootballDataMatches({ matches: [payload.matches[2]] }, '2026-12-31');
   assert.equal(trends.length, 0);
 });
+
+test('normalizes Primera Division to La Liga', () => {
+  const spanishPayload = {
+    matches: [
+      { ...payload.matches[0], competition: { name: 'Primera Division' } },
+      { ...payload.matches[2], competition: { name: 'Primera Division' } }
+    ]
+  };
+  const trends = mapFootballDataMatches(spanishPayload, '2026-12-31');
+  assert.ok(trends.length > 0);
+  assert.ok(trends.every((trend) => trend.league === 'La Liga'));
+});

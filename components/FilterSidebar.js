@@ -38,6 +38,22 @@ export default function FilterSidebar({
       </div>
 
       <fieldset disabled={!canFullFilters} className="space-y-5 disabled:opacity-60">
+        <div className="flex gap-2">
+          <button
+            type="button"
+            onClick={() => onFiltersChange({ markets: ['btts'], sortBy: 'hitRate' })}
+            className="flex-1 rounded-lg bg-emerald-400 px-3 py-2 text-sm font-bold text-slate-950"
+          >
+            Tylko BTTS %
+          </button>
+          <button
+            type="button"
+            onClick={() => onFiltersChange({ markets: [] })}
+            className="flex-1 rounded-lg border border-slate-700 px-3 py-2 text-sm text-slate-300"
+          >
+            Wszystkie rynki
+          </button>
+        </div>
         <section>
           <p className={labelClass}>Rynki</p>
           <div className="grid grid-cols-2 gap-2">
