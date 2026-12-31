@@ -11,9 +11,15 @@ test('mock API generates more than 2000 labeled demo trends dated from 31.12.202
   assert.ok(mockTrends.every((trend) => trend.source === 'mock' && trend.demo === true));
 });
 
-test('default filters keep only the next week', () => {
+test('default filters use the maximum data range', () => {
   const result = filterTrends(mockTrends, DEFAULT_FILTERS);
-  const windowEnd = new Date(REFERENCE_DATE).getTime() + 168 * 60 * 60 * 1000;
+  assert.ok(result.length > 0);
+  assert.ok(result.every((trend) => new Date(trend.kickoff) >= new Date(REFERENCE_DATE)));
+});
+
+test('explicit 48h window limits fixtures', () => {
+  const result = filterTrends(mockTrends, { ...DEFAULT_FILTERS, timeWindow: 48 });
+  const windowEnd = new Date(REFERENCE_DATE).getTime() + 48 * 60 * 60 * 1000;
   assert.ok(result.length > 0);
   assert.ok(result.every((trend) => new Date(trend.kickoff).getTime() <= windowEnd));
 });

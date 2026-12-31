@@ -52,13 +52,16 @@ export default function TopNav({ mode, onModeChange, filters, onFiltersChange, w
             />
           </label>
           <select
-            value={filters.timeWindow}
-            onChange={(event) => onFiltersChange({ timeWindow: Number(event.target.value) })}
+            value={filters.timeWindow ?? 'max'}
+            onChange={(event) => onFiltersChange({
+              timeWindow: event.target.value === 'max' ? null : Number(event.target.value)
+            })}
             className="rounded-xl border border-slate-800 bg-slate-900 px-2 py-2 text-sm outline-none focus:border-emerald-400"
           >
             <option value={24}>24h</option>
             <option value={48}>48h</option>
             <option value={168}>Tydzień</option>
+            <option value="max">Maksymalny</option>
           </select>
           <button
             type="button"
