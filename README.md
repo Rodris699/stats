@@ -41,7 +41,7 @@ Workflow `.github/workflows/pages.yml` buduje statyczny export z `basePath: /sta
 
 ## football-data.org
 
-Workflow pobiera mecze z dwóch sezonów i wszystkich lig dostępnych dla tokenu, używając secretu `FOOTBALL_DATA_API_TOKEN`, i zapisuje publiczny JSON w `public/data/football-data-matches.json`. Statystyki obejmują ponad 10 meczów na drużynę, a panel meczu pokazuje do 20 ostatnich spotkań. Aplikacja mapuje realne mecze dla rynków **Gole** i **BTTS**. Pozostałe rynki i statystyki zawodników pochodzą z wyraźnie oznaczonego demo mock, ponieważ ten endpoint ich nie dostarcza.
+Workflow pobiera mecze z dwóch sezonów i wszystkich lig dostępnych dla tokenu, używając secretu `FOOTBALL_DATA_API_TOKEN`, i zapisuje publiczny JSON w `public/data/football-data-matches.json`. Statystyki obejmują ponad 10 meczów na drużynę, a panel meczu pokazuje do 20 ostatnich spotkań. Aplikacja mapuje realne mecze dla rynków **Gole** i **BTTS**. Pozostałe rynki i statystyki zawodników pochodzą z wyraźnie oznaczonego demo mock, ponieważ ten endpoint ich nie dostarcza. Jeśli pobieranie API się nie powiedzie, workflow kontynuuje z danymi demo zamiast przerywać deployment.
 
 ## Podpięcie zewnętrznego feedu
 
