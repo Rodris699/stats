@@ -9,6 +9,7 @@ Nowoczesna aplikacja web do analizy serii statystycznych drużyn przed nadchodz�
 - Układ dwukolumnowy z filtrem po lewej i strumieniem kart po prawej
 - Przełączniki Drużyny / Zawodnicy / Watchlista
 - Filtry rynków, zakresu, okresu, ligi, H/A, jakości sygnału, bukmacherów i feedów kursowych
+- Okna czasowe 24h / 48h / tydzień / maksimum (cały sezon)
 - Karty trendów z hit rate, średnią, H2H, momentum, kursem i watchlistą
 - Panel meczu z historią mecz po meczu, składem i statystykami sędziego
 - Plany Darmowy / Rozszerzony / Pro oraz presety filtrów
