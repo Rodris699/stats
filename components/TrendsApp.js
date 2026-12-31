@@ -84,6 +84,8 @@ export default function TrendsApp() {
     return filteredTrends;
   }, [filteredTrends, mode, watchlist, plan]);
 
+  const hasRealTrends = trends.some((trend) => trend.source === 'football-data.org');
+
   const toggleWatchlist = (id) => {
     const next = watchlist.includes(id)
       ? watchlist.filter((item) => item !== id)
@@ -149,7 +151,9 @@ export default function TrendsApp() {
             <div>
               <p className="text-xs uppercase tracking-[0.18em] text-emerald-400">All Team Trends</p>
               <h1 className="mt-1 text-2xl font-black tracking-tight sm:text-3xl">Analiza serii drużyn przed meczami</h1>
-              <p className="mt-2 text-sm text-slate-400">Dane odniesione do 31.12.2026 · mock API · nadchodzące mecze 1–7.01.2027</p>
+              <p className="mt-2 text-sm text-slate-400">
+                Dane odniesione do 31.12.2026 · pełny sezon · {hasRealTrends ? 'REAL: gole/BTTS z football-data.org · DEMO: pozostałe rynki i zawodnicy' : 'DEMO: dane mock'}
+              </p>
             </div>
             <div className="text-right text-sm text-slate-400">
               <p className="font-bold text-slate-200">{visibleTrends.length} trendów</p>

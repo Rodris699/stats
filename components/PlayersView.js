@@ -4,6 +4,9 @@ export default function PlayersView({ players }) {
       <div className="mb-4">
         <p className="text-xs uppercase tracking-[0.18em] text-emerald-400">Zawodnicy</p>
         <h2 className="mt-1 text-2xl font-black">Statystyki zawodników</h2>
+        <span className="mt-2 inline-block rounded-full bg-slate-800 px-3 py-1 text-xs font-bold uppercase tracking-wide text-slate-400">
+          Demo — dane syntetyczne
+        </span>
       </div>
       <div className="overflow-x-auto rounded-2xl border border-slate-800 bg-panel">
         <table className="w-full text-sm">

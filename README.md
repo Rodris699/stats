@@ -5,6 +5,7 @@ Nowoczesna aplikacja web do analizy serii statystycznych drużyn przed nadchodz�
 ## Funkcje
 
 - Ciemny, analityczny interfejs w palecie Tree House Brown, Tender Rose Gold i Cinnamon Sand
+- Realne gole/BTTS z football-data.org przez cały sezon oraz wyraźnie oznaczone demo mock dla pozostałych rynków i zawodników
 - Układ dwukolumnowy z filtrem po lewej i strumieniem kart po prawej
 - Przełączniki Drużyny / Zawodnicy / Watchlista
 - Filtry rynków, zakresu, okresu, ligi, H/A, jakości sygnału, bukmacherów i feedów kursowych
@@ -39,7 +40,7 @@ Workflow `.github/workflows/pages.yml` buduje statyczny export z `basePath: /sta
 
 ## football-data.org
 
-Workflow pobiera mecze przy użyciu secretu `FOOTBALL_DATA_API_TOKEN` i zapisuje publiczny JSON w `public/data/football-data-matches.json`. Aplikacja mapuje realne mecze tylko dla rynków **Gole** i **BTTS**; pozostałe rynki są ukryte, ponieważ ten endpoint ich nie dostarcza.
+Workflow pobiera mecze z całego sezonu i wszystkich lig dostępnych dla tokenu, używając secretu `FOOTBALL_DATA_API_TOKEN`, i zapisuje publiczny JSON w `public/data/football-data-matches.json`. Aplikacja mapuje realne mecze dla rynków **Gole** i **BTTS**. Pozostałe rynki i statystyki zawodników pochodzą z wyraźnie oznaczonego demo mock, ponieważ ten endpoint ich nie dostarcza.
 
 ## Podpięcie zewnętrznego feedu
 
